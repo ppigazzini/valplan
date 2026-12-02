@@ -26,8 +26,9 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from valgebra_jsonschema import (
-    ANNOTATIONS,
     JSON,
+    REFUSED,
+    SUPPORTED,
     Compiler,
     Unsupported,
     compile_schema,
@@ -85,18 +86,29 @@ class Tool:
         raise KeyError(msg)
 
 
+#: The keywords a schema asserts with or that refuse it, but those that only name a place or a
+#: resource: beside one of them a root's ``$ref`` is not bare, as valgebra-jsonschema's
+#: `read_tool` reads one. A keyword the compiler does not read is no assertion, nor is an
+#: annotation.
+_ASSERTING = (SUPPORTED | REFUSED) - {"$ref", "$id", "$anchor", "$dynamicAnchor"}
+
+
 def _object(schema: object, root: object) -> Mapping[str, Any] | None:
     """Return the object schema ``schema`` denotes, following bare references, or None.
 
     A contract root that is a bare ``$ref`` -- zod's named schemas are -- names its object
-    schema, and ``"type": ["object"]`` is ``"type": "object"``.
+    schema, followed as valgebra-jsonschema's `read_tool` and valgebra-planning's contract
+    reader follow it: through any chain, beside keywords that assert nothing, each reference
+    resolved under the base of the schema object holding it. A chain meeting a schema object
+    twice names none. ``"type": ["object"]`` is ``"type": "object"``.
     """
-    for _ in range(8):
-        if not (isinstance(schema, dict) and "$ref" in schema):
-            break
-        if set(schema) - ANNOTATIONS - {"$ref", "$id"}:
+    compiler = Compiler(root)
+    followed: set[int] = set()
+    while isinstance(schema, dict) and "$ref" in schema and not set(schema) & _ASSERTING:
+        if id(schema) in followed:
             return None
-        schema = Compiler(root).resolve(schema["$ref"])
+        followed.add(id(schema))
+        schema = compiler.resolve(schema["$ref"], within=schema)
     if isinstance(schema, dict) and schema.get("type") in ("object", ["object"]):
         return schema
     return None

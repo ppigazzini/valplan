@@ -9,8 +9,9 @@ from valgebra_jsonschema import Compiler, branches, compile_schema, finite, inte
 from valgebra_jsonschema.sample import Sampler
 
 import valplan.abstraction
+from valplan import contracts
 from valplan.abstraction import Abstraction, SoundnessError
-from valplan.contracts import tool
+from valplan.contracts import task, tool
 from valplan.synth import Planner, witnesses
 
 
@@ -119,6 +120,55 @@ def test_a_tool_without_arguments_reads_as_no_slots():
     )
     assert t.args == ()
     assert [r.name for r in t.results] == ["ok"]
+
+
+OBJECT = {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}
+
+
+def _chain(length: int) -> dict:
+    """Return a root naming `OBJECT` through ``length`` bare references."""
+    defs: dict = {f"r{i}": {"$ref": f"#/$defs/r{i + 1}"} for i in range(length - 1)}
+    return {"$ref": "#/$defs/r0", "$defs": {**defs, f"r{length - 1}": OBJECT}}
+
+
+class TestRootReference:
+    """A root ``$ref`` is followed as valgebra-jsonschema's `read_tool` follows it."""
+
+    @staticmethod
+    def _results(output: dict) -> list[str]:
+        spec = {"name": "get", "inputSchema": {"type": "object"}, "outputSchema": output}
+        return [r.name for r in tool(spec).results]
+
+    def test_an_object_result_named_beside_an_annotation_is_read_by_its_fields(self):
+        output = {"$ref": "#/$defs/R", "$defs": {"R": OBJECT}, "x-generated": True, "$anchor": "a"}
+        assert self._results(output) == ["name"]
+
+    def test_an_object_result_named_through_ten_references_is_read_by_its_fields(self):
+        assert self._results(_chain(10)) == ["name"]
+
+    def test_an_object_result_whose_reference_stands_beside_its_type_is_read_by_its_fields(self):
+        output = {"$ref": "#/$defs/R", "$defs": {"R": {}}, **OBJECT}
+        assert self._results(output) == ["name"]
+
+    def test_a_reference_in_an_embedded_resource_resolves_under_its_base(self):
+        inner = {"$id": "https://example.com/inner", "$ref": "#/$defs/R", "$defs": {"R": OBJECT}}
+        output = {
+            "$id": "https://example.com/root",
+            "$ref": "inner",
+            "$defs": {"inner": inner, "R": {"type": "string"}},
+        }
+        assert self._results(output) == ["name"]
+
+    def test_task_inputs_named_through_ten_references_are_read(self):
+        inputs = task({"name": "n", "inputs": _chain(10), "goal": True}).inputs
+        assert [s.name for s in inputs] == ["name"]
+
+    def test_a_cycle_of_references_names_no_object(self):
+        cycle = {
+            "$ref": "#/$defs/a",
+            "$defs": {"a": {"$ref": "#/$defs/b"}, "b": {"$ref": "#/$defs/a"}},
+        }
+        assert contracts._object(cycle, cycle) is None
 
 
 def test_the_sampler_draws_only_values_the_schema_admits(raw_tools):

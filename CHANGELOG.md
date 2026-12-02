@@ -53,6 +53,12 @@ What changes between the versions Zenodo archives, for a reader holding a versio
   input naming a definition of that object, `{"$ref": "#/$defs/id"}`, is verified. Each input's
   subschema was read apart from the document it sits in, and `verify` raised `Unsupported`, "names
   nothing in the document", for a task the task reader had read.
+- A root `$ref` of a tool's output or a task's inputs is followed as valgebra-jsonschema's
+  `read_tool` and valgebra-planning's contract reader follow it: through any chain, beside keywords
+  that assert nothing, an `x-` key or an `$anchor` among them, each reference resolved under the
+  base of the schema object holding it. A chain past eight references, a reference beside such a
+  key or beside the object's own `type`, and one inside an embedded resource named no object, so
+  an object result was read whole beside its fields and a task's inputs were refused.
 
 ## 0.0.1 - 2026-10-27
 
