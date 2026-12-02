@@ -233,6 +233,9 @@ class Task:
     name: str
     inputs: tuple[Slot, ...]
     goal: Validator[Any]
+    #: The object schema the inputs are read from, the document each input's ``$ref``
+    #: resolves in.
+    inputs_source: object = field(compare=False, repr=False)
     goal_source: object = field(compare=False, repr=False, default=True)
 
 
@@ -257,5 +260,6 @@ def task(spec: Mapping[str, Any]) -> Task:
         spec["name"],
         inputs,
         compile_schema(goal) if goal is not True else JSON,
-        goal,
+        inputs_source=schema,
+        goal_source=goal,
     )

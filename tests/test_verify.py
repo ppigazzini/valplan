@@ -183,3 +183,22 @@ def test_a_program_built_past_the_nesting_bound_is_reported_ill_formed(library, 
         program = (Test("email", "goal", program, (Stop("email"),)),)
     checks = verify(library, tasks["ticket"], program)
     assert checks[0].claim.startswith("well-formed program: tests nest past")
+
+
+@pytest.mark.parametrize("kind", ["object", ["object"]])
+def test_an_input_naming_a_definition_of_the_inputs_object_is_verified(kind):
+    # The input's subschema resolves only in the document it sits in, so the verifier reads
+    # the inputs as one object, as the task reader does.
+    inputs = {
+        "type": kind,
+        "$defs": {"id": {"type": "string", "minLength": 1}},
+        "properties": {"id": {"$ref": "#/$defs/id"}},
+        "required": ["id"],
+    }
+    takes = {"type": "object", "properties": {"id": {"type": "string"}}, "required": ["id"]}
+    lib = tools({"tools": [{"name": "lookup", "inputSchema": takes}]})
+    goal_task = task({"name": "g", "inputs": inputs, "goal": {"type": "string"}})
+    program = (Call("c1", "lookup", (("id", "id"),)), Return("id"))
+    checks = {c.claim: c.relation for c in verify(lib, goal_task, program)}
+    assert checks["id <= lookup.id"] == "subset"
+    assert checks["return id <= goal"] == "subset"

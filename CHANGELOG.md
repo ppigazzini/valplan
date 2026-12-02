@@ -47,6 +47,13 @@ What changes between the versions Zenodo archives, for a reader holding a versio
 - The study of this planner and valgebra-planning's on the same tasks, and the study of each
   cell rule against valgebra-planning's cut.
 
+### Fixed
+
+- A task's inputs reach valgebra-planning's verifier as the object schema the task names, so an
+  input naming a definition of that object, `{"$ref": "#/$defs/id"}`, is verified. Each input's
+  subschema was read apart from the document it sits in, and `verify` raised `Unsupported`, "names
+  nothing in the document", for a task the task reader had read.
+
 ## 0.0.1 - 2026-10-27
 
 The first version, [doi:10.5281/zenodo.23686601](https://doi.org/10.5281/zenodo.23686601).
