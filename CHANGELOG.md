@@ -8,8 +8,14 @@ What changes between the versions Zenodo archives, for a reader holding a versio
 ### Changed
 
 - JSON Schema is read by [valgebra-jsonschema](https://github.com/ppigazzini/valgebra-jsonschema)
-  0.0.9, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
-  0.0.11's contract reader, on valgebra 0.0.37; each is held below its next `0.0.x` minor.
+  0.0.12, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
+  0.0.14's contract reader, on valgebra 0.0.38; each is held below its next `0.0.x` minor.
+- valgebra-planning 0.0.12 reads a string one character past each length bound a schema sets as
+  a candidate a cell is read against, so its cut shows inhabited a cell of the strings longer
+  than every bound. The census's cut leaves 22 of its 60 cells undecided where it left 23, each
+  an array cell; on the rules study's census task valgebra-planning's cut leaves 25 of 63 where
+  26; and in the planners study's valgebra-planning column the helpdesk's ticket and escalate
+  decide the key cell they left undecided. No program, stop, link or state expanded moves.
 - valgebra-planning 0.0.11 tests a key of a call's result into the goal and ranks first the weak
   program whose stops all lie in error blocks, then by its cells. In the planners study's
   valgebra-planning column the helpdesk's escalate takes another weak program, 3 stops and 4

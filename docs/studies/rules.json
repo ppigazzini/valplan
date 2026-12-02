@@ -6,7 +6,7 @@
       "predicates": 37,
       "cut": "valgebra-planning",
       "cells": 63,
-      "undecided": 26
+      "undecided": 25
     },
     {
       "task": "census",

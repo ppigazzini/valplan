@@ -24,7 +24,7 @@
       "proven": 4,
       "undecided links": 0,
       "cells": 38,
-      "undecided cells": 1,
+      "undecided cells": 0,
       "expanded": 3
     },
     {
@@ -76,7 +76,7 @@
       "proven": 4,
       "undecided links": 0,
       "cells": 38,
-      "undecided cells": 1,
+      "undecided cells": 0,
       "expanded": 1002
     },
     {
@@ -917,7 +917,7 @@
       "planner": "valgebra-planning",
       "predicates": 37,
       "cells": 60,
-      "undecided cells": 23
+      "undecided cells": 22
     },
     {
       "planner": "valplan",

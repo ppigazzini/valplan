@@ -78,7 +78,7 @@
     "distinct output schemas": 12,
     "predicates": 37,
     "cells": 60,
-    "undecided cells": 23,
+    "undecided cells": 22,
     "undecided array cells": 22,
     "relations asked": 507
   }

@@ -95,7 +95,7 @@ they carry. valgebra-planning's contract reader reads every one through valgebra
 and 31 carry an `outputSchema`, which is 12 distinct schemas, all 16 of filesystem's being one
 text wrapper. Of the 126 arguments, 72 carry a bare type and nothing more. Cut into cells
 together, as valgebra-planning's planner cuts them (its `predicates` and `abstract`), the 37
-predicates give 60 cells, of which 23 are undecided, 22 of them array cells valgebra does not
+predicates give 60 cells, of which 22 are undecided, each an array cell valgebra does not
 part. They are kept, so no wrong program is admitted, and they cost the search. The cut asks
 valgebra 507 relations.
 
@@ -135,7 +135,7 @@ verifier judges every program either finds. Every link of every program found is
   nothing; a found program is proven link by link.
 
 Over the census's 66 tools, for a task taking a string to a string, each planner's own cut:
-valgebra-planning's 37 predicates give 60 cells, 23 undecided, as the census reads them;
+valgebra-planning's 37 predicates give 60 cells, 22 undecided, as the census reads them;
 valplan's 38 give 64 cells, 28 undecided. The two cut different predicates, so the counts are
 each cut's, not a measure of one rule.
 
@@ -153,7 +153,7 @@ predicate's schema by a stream seeded by its names; `cells` counts what a cut ca
 
 | task | predicates | valgebra-planning | valplan bare | listed values | intervals | union branches | all three |
 |---|---:|---|---|---|---|---|---|
-| census | 37 | 63 (26) | 63 (28) | 63 (28) | 63 (28) | 63 (28) | 63 (28) |
+| census | 37 | 63 (25) | 63 (28) | 63 (28) | 63 (28) | 63 (28) | 63 (28) |
 | numbers, 32 tools | 74 | 130 (0) | 130 (10) | 130 (10) | 130 (0) | 130 (10) | 130 (0) |
 | numbers, 64 tools | 147 | 260 (0) | 260 (32) | 260 (32) | 260 (0) | 260 (32) | 260 (0) |
 
@@ -165,10 +165,11 @@ predicate's schema by a stream seeded by its names; `cells` counts what a cut ca
   interval a kind, two more.
 - **Listed values and union branches decide nothing on these tasks**: each leaves the bare cut's
   counts as they are.
-- **On the census the two cuts part by two cells**: each keeps 63, valgebra-planning's 26
+- **On the census the two cuts part by three cells**: each keeps 63, valgebra-planning's 25
   undecided and valplan's bare cut 28. valgebra 0.0.31 decides two of valgebra-planning's array
-  cells and none of valplan's, valgebra 0.0.34 proves sixteen cells of each cut empty, and none
-  of the three rules moves valplan's count.
+  cells and none of valplan's, valgebra 0.0.34 proves sixteen cells of each cut empty,
+  valgebra-planning 0.0.12, reading a string past every length bound as a candidate, shows one
+  more of its own inhabited, and none of the three rules moves valplan's count.
 
 ## Undecided cells
 
