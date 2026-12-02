@@ -20,8 +20,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with: { version: "0.13.10", python-version: "3.15", enable-cache: true }
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with: { version: "0.13.12", python-version: "3.15", enable-cache: true }
       - run: uv lock --check
       - run: uv sync --locked
       - run: uv run --no-sync ruff check
@@ -46,8 +46,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with: { version: "0.13.10", python-version: "3.15", enable-cache: false }
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with: { version: "0.13.12", python-version: "3.15", enable-cache: false }
       - name: Audit the workflows
         # The token lets zizmor resolve each action's ref, beside the static audits.
         env:
@@ -66,8 +66,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with: { version: "0.13.10", python-version: "3.15", enable-cache: false }
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with: { version: "0.13.12", python-version: "3.15", enable-cache: false }
       - name: Audit the locked dependencies
         run: |
           set -euo pipefail
