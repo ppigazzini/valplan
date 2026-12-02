@@ -8,6 +8,7 @@ failure is reported at once with its path.
 """
 
 import json
+from collections.abc import Callable
 from typing import Annotated, Literal, TypedDict
 
 from annotated_types import Ge
@@ -110,10 +111,13 @@ def load_bench(text: str) -> BenchStudy:
     return study
 
 
-def dumps[T](study: T, schema: Validator[T]) -> str:
-    """Serialize a study, refusing one this code should never have built."""
-    try:
-        schema.validate(study)
-    except ValidationError as exc:
-        raise StudyError(str(exc)) from exc
-    return json.dumps(study, indent=1) + "\n"
+def dumps[T](study: T, load: Callable[[str], T]) -> str:
+    """Serialize a study, refusing one this code should never have built.
+
+    The text is read back through the study's loader, ``load``, so a study ``--json`` writes is
+    one ``--check`` reads: its shape and the rules between its fields alike raise `StudyError`
+    before a byte is written.
+    """
+    text = json.dumps(study, indent=1) + "\n"
+    load(text)
+    return text

@@ -20,7 +20,7 @@ from valplan.bench import library
 from valplan.contracts import task as read_task
 from valplan.contracts import tools as read_tools
 from valplan.program import Test, calls
-from valplan.study import BENCH, BenchRow, BenchStudy, dumps, load_bench
+from valplan.study import BenchRow, BenchStudy, dumps, load_bench
 from valplan.synth import Planner, witnesses
 from valplan.verify import verify
 
@@ -117,7 +117,7 @@ def main(argv: list[str]) -> int:
     print()
     print("\n".join(times))
     if args.json:
-        args.json.write_text(dumps(study, BENCH), encoding="utf-8")
+        args.json.write_text(dumps(study, load_bench), encoding="utf-8")
     if args.check:
         expected = load_bench(args.check.read_text(encoding="utf-8"))
         if expected != study:

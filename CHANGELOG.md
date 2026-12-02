@@ -33,6 +33,10 @@ What changes between the versions Zenodo archives, for a reader holding a versio
   4 of 4 and 10 of 10 links; no program and no verdict moves.
 - `NaN` is a value of no schema, as valgebra-jsonschema reads JSON, so the range rule's special
   numbers are the two infinities.
+- `study.dumps(study, load)` takes the study's loader where it took its validator, and reads the
+  text it writes back through it, as valgebra-jsonschema's does: a study `--json` writes is one
+  `--check` reads, and a row whose cells do not add up, or that counts more proofs than checks,
+  raises `StudyError` before a byte is written, where the record's shape alone was checked.
 
 ### Removed
 

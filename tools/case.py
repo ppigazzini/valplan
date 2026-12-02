@@ -18,7 +18,7 @@ from typing import Any
 from valplan.contracts import task as read_task
 from valplan.contracts import tools as read_tools
 from valplan.program import Program, Test, calls, render, stops
-from valplan.study import CASE, CaseStudy, TaskRow, dumps, load_case
+from valplan.study import CaseStudy, TaskRow, dumps, load_case
 from valplan.synth import Planner, gaps, witnesses
 from valplan.verify import verify
 
@@ -106,7 +106,7 @@ def main(argv: list[str]) -> int:
     print()
     print("\n\n".join(shown))
     if args.json:
-        args.json.write_text(dumps(study, CASE), encoding="utf-8")
+        args.json.write_text(dumps(study, load_case), encoding="utf-8")
     if args.check:
         expected = load_case(args.check.read_text(encoding="utf-8"))
         if expected != study:
