@@ -154,11 +154,11 @@ predicate's schema by a stream seeded by its names; `cells` counts what a cut ca
 | task | predicates | valgebra-planning | valplan bare | listed values | intervals | union branches | all three |
 |---|---:|---|---|---|---|---|---|
 | census | 37 | 63 (25) | 63 (28) | 63 (28) | 63 (28) | 63 (28) | 63 (28) |
-| numbers, 32 tools | 74 | 130 (0) | 130 (10) | 130 (10) | 130 (0) | 130 (10) | 130 (0) |
-| numbers, 64 tools | 147 | 260 (0) | 260 (32) | 260 (32) | 260 (0) | 260 (32) | 260 (0) |
+| numbers, 32 tools | 74 | 130 (0) | 130 (12) | 130 (12) | 130 (0) | 130 (12) | 130 (0) |
+| numbers, 64 tools | 147 | 260 (0) | 260 (29) | 260 (29) | 260 (0) | 260 (29) | 260 (0) |
 
 - **The interval rule is the one that decides here**, and it decides for valplan's own cut:
-  bare, valplan keeps valgebra-planning's 130 and 260 cells with 10 and 32 of them undecided,
+  bare, valplan keeps valgebra-planning's 130 and 260 cells with 12 and 29 of them undecided,
   and at 128 tools runs past 150 s; with the rule none is undecided, as in valgebra-planning's
   cut, which reaches them with no interval rule. valgebra 0.0.34 proves eight of the bare
   64-tool cut's cells empty, and valgebra-jsonschema 0.0.7, reading a schema's bounds as one

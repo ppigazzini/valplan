@@ -8,8 +8,19 @@ What changes between the versions Zenodo archives, for a reader holding a versio
 ### Changed
 
 - JSON Schema is read by [valgebra-jsonschema](https://github.com/ppigazzini/valgebra-jsonschema)
-  0.0.12, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
-  0.0.14's contract reader, on valgebra 0.0.38; each is held below its next `0.0.x` minor.
+  0.0.13, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
+  0.0.15's contract reader, on valgebra 0.0.39; each is held below its next `0.0.x` minor.
+- A tool's `inputSchema` is read only where its root states `type: "object"` itself, as
+  valgebra-jsonschema 0.0.13's `read_tool` and the MCP SDK client read it: a root that is a bare
+  `$ref` or lists `type: ["object"]` raises `Unsupported`, where it was read through its target,
+  and a `$ref` beside `type: "object"` lists the arguments its target declares, where
+  valgebra-planning 0.0.14 listed the root's own `properties`, none.
+- The rules study draws a predicate's members from a stream seeded by its names as
+  valgebra-planning 0.0.15 names a predicate, its kind, a tool or an input and each step of its
+  path apart, where one text joined them. valplan's bare cut and its cuts by listed values and by
+  union branches leave 12 of the 32-tool numbers task's 130 cells undecided where they left 10,
+  and 29 of the 64-tool task's 260 where 32; seeded by the joined texts, the study reads every
+  count it recorded. valgebra-planning's cuts and the other four studies read no difference.
 - valgebra-planning 0.0.12 reads a string one character past each length bound a schema sets as
   a candidate a cell is read against, so its cut shows inhabited a cell of the strings longer
   than every bound. The census's cut leaves 22 of its 60 cells undecided where it left 23, each
@@ -57,12 +68,12 @@ What changes between the versions Zenodo archives, for a reader holding a versio
   input naming a definition of that object, `{"$ref": "#/$defs/id"}`, is verified. Each input's
   subschema was read apart from the document it sits in, and `verify` raised `Unsupported`, "names
   nothing in the document", for a task the task reader had read.
-- A root `$ref` of a tool's output or a task's inputs is followed as valgebra-jsonschema's
-  `read_tool` and valgebra-planning's contract reader follow it: through any chain, beside keywords
-  that assert nothing, an `x-` key or an `$anchor` among them, each reference resolved under the
-  base of the schema object holding it. A chain past eight references, a reference beside such a
-  key or beside the object's own `type`, and one inside an embedded resource named no object, so
-  an object result was read whole beside its fields and a task's inputs were refused.
+- A root `$ref` of a tool's output or a task's inputs is followed through any chain, beside
+  keywords that assert nothing, an `x-` key or an `$anchor` among them, each reference resolved
+  under the base of the schema object holding it. A chain past eight references, a reference
+  beside such a key or beside the object's own `type`, and one inside an embedded resource named
+  no object, so an object result was read whole beside its fields and a task's inputs were
+  refused.
 
 ## 0.0.1 - 2026-10-27
 

@@ -132,7 +132,7 @@ def _chain(length: int) -> dict:
 
 
 class TestRootReference:
-    """A root ``$ref`` is followed as valgebra-jsonschema's `read_tool` follows it."""
+    """A root ``$ref`` of a tool's output or a task's inputs is followed to its object."""
 
     @staticmethod
     def _results(output: dict) -> list[str]:

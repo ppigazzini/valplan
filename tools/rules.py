@@ -62,14 +62,13 @@ def _predicates(
     tools: list[dict[str, Any]], held: dict[str, Any], goal: dict[str, Any]
 ) -> list[Predicate]:
     contracts = {tool["name"]: read_contract(tool) for tool in tools}
-    found = predicates(contracts, read_task("task", held, goal))
-    return sorted(found, key=lambda predicate: sorted(predicate.names))
+    return predicates(contracts, read_task("task", held, goal))
 
 
 def _pool(found: list[Predicate]) -> list[Any]:
     pool: list[Any] = []
     for predicate in found:
-        rng = random.Random(f"0:{','.join(sorted(predicate.names))}")
+        rng = random.Random(f"0:{predicate.names!r}")
         try:
             pool += Sampler(predicate.root, rng).draw(predicate.schema, DRAWS)
         except Unsupported, RecursionError:

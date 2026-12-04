@@ -55,14 +55,14 @@
       "predicates": 74,
       "cut": "valplan bare",
       "cells": 130,
-      "undecided": 10
+      "undecided": 12
     },
     {
       "task": "numbers 32",
       "predicates": 74,
       "cut": "valplan listed",
       "cells": 130,
-      "undecided": 10
+      "undecided": 12
     },
     {
       "task": "numbers 32",
@@ -76,7 +76,7 @@
       "predicates": 74,
       "cut": "valplan union branches",
       "cells": 130,
-      "undecided": 10
+      "undecided": 12
     },
     {
       "task": "numbers 32",
@@ -97,14 +97,14 @@
       "predicates": 147,
       "cut": "valplan bare",
       "cells": 260,
-      "undecided": 32
+      "undecided": 29
     },
     {
       "task": "numbers 64",
       "predicates": 147,
       "cut": "valplan listed",
       "cells": 260,
-      "undecided": 32
+      "undecided": 29
     },
     {
       "task": "numbers 64",
@@ -118,7 +118,7 @@
       "predicates": 147,
       "cut": "valplan union branches",
       "cells": 260,
-      "undecided": 32
+      "undecided": 29
     },
     {
       "task": "numbers 64",

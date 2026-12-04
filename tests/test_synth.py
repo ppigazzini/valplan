@@ -535,7 +535,7 @@ class TestResultShapes:
         assert "get(id=c1.customer.id)" in self._plan_and_run([find, self._get()], impls)
 
     def test_a_contract_rooted_in_a_reference_is_read_through_it(self):
-        args = {"$ref": "#/definitions/Args", "definitions": {"Args": _QUERY}}
+        args = {"type": "object", "$ref": "#/definitions/Args", "definitions": {"Args": _QUERY}}
         out = {
             "$ref": "#/definitions/Out",
             "definitions": {
@@ -545,6 +545,18 @@ class TestResultShapes:
         lib = read_tools({"tools": [{"name": "f", "inputSchema": args, "outputSchema": out}]})
         assert [s.name for s in lib[0].args] == ["q"]
         assert [r.name for r in lib[0].results] == ["name"]
+
+    @pytest.mark.parametrize(
+        "args",
+        [
+            {"$ref": "#/definitions/Args", "definitions": {"Args": _QUERY}},
+            {**_QUERY, "type": ["object"]},
+        ],
+    )
+    def test_arguments_whose_root_does_not_state_the_object_type_are_refused(self, args):
+        # The MCP SDK client refuses such a listing, so no client's caller is shown the tool.
+        with pytest.raises(Unsupported, match='does not state type: "object"'):
+            read_tools({"tools": [{"name": "f", "inputSchema": args}]})
 
     def test_two_result_paths_read_alike_are_refused(self):
         inner = {"type": "object", "properties": {"id": _ID}, "required": ["id"]}
