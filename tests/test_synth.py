@@ -384,7 +384,7 @@ class TestNames:
             "properties": {"c1.id": {"type": "string"}},
             "required": ["c1.id"],
         }
-        with pytest.raises(Unsupported, match="named like a call's result"):
+        with pytest.raises(ValueError, match=r"no program spells its input 'c1\.id'"):
             read_task({"name": "t", "inputs": inputs, "goal": True})
 
 

@@ -185,16 +185,22 @@ def test_a_program_built_past_the_nesting_bound_is_reported_ill_formed(library, 
     assert checks[0].claim.startswith("well-formed program: tests nest past")
 
 
-@pytest.mark.parametrize("kind", ["object", ["object"]])
-def test_an_input_naming_a_definition_of_the_inputs_object_is_verified(kind):
+_HOLDS_ID = {"properties": {"id": {"$ref": "#/$defs/id"}}, "required": ["id"]}
+_ID = {"type": "string", "minLength": 1}
+
+
+@pytest.mark.parametrize(
+    "inputs",
+    [
+        {"type": "object", "$defs": {"id": _ID}, **_HOLDS_ID},
+        {"type": ["object"], "$defs": {"id": _ID}, **_HOLDS_ID},
+        {"$ref": "#/$defs/in", "$defs": {"id": _ID, "in": {"type": "object", **_HOLDS_ID}}},
+    ],
+    ids=["object", "a list of object", "a reference"],
+)
+def test_an_input_naming_a_definition_of_the_inputs_object_is_verified(inputs):
     # The input's subschema resolves only in the document it sits in, so the verifier reads
-    # the inputs as one object, as the task reader does.
-    inputs = {
-        "type": kind,
-        "$defs": {"id": {"type": "string", "minLength": 1}},
-        "properties": {"id": {"$ref": "#/$defs/id"}},
-        "required": ["id"],
-    }
+    # the task the task reader read, the inputs one object.
     takes = {"type": "object", "properties": {"id": {"type": "string"}}, "required": ["id"]}
     lib = tools({"tools": [{"name": "lookup", "inputSchema": takes}]})
     goal_task = task({"name": "g", "inputs": inputs, "goal": {"type": "string"}})

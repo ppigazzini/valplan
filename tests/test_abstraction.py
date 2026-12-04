@@ -5,7 +5,7 @@ from typing import Annotated
 import pytest
 from annotated_types import Predicate
 from valgebra import Validator, complement, intersection
-from valgebra_jsonschema import Compiler, branches, compile_schema, finite, interval
+from valgebra_jsonschema import Compiler, Unsupported, branches, compile_schema, finite, interval
 from valgebra_jsonschema.sample import Sampler
 
 import valplan.abstraction
@@ -169,6 +169,37 @@ class TestRootReference:
             "$defs": {"a": {"$ref": "#/$defs/b"}, "b": {"$ref": "#/$defs/a"}},
         }
         assert contracts._object(cycle, cycle) is None
+
+
+class TestTaskInputs:
+    """A task's inputs are those valgebra-planning's task reader holds, in its sets."""
+
+    def test_an_input_an_all_of_branch_requires_is_read_in_the_meet_of_the_branches(self):
+        inputs = {
+            "type": "object",
+            "allOf": [
+                {"properties": {"n": {"type": "integer"}}, "required": ["n"]},
+                {"properties": {"n": {"minimum": 0}}},
+            ],
+        }
+        (n,) = task({"name": "t", "inputs": inputs, "goal": True}).inputs
+        assert n.name == "n"
+        assert n.schema.is_valid(3)
+        assert not n.schema.is_valid(-1)
+        assert not n.schema.is_valid("3")
+
+    def test_an_input_a_reference_beside_the_type_names_is_read(self):
+        inputs = {"type": "object", "$ref": "#/$defs/R", "$defs": {"R": OBJECT}}
+        inputs = task({"name": "t", "inputs": inputs, "goal": True}).inputs
+        assert [s.name for s in inputs] == ["name"]
+
+    @pytest.mark.parametrize(
+        "inputs",
+        [{"type": "string"}, {"properties": {"name": {"type": "string"}}, "required": ["name"]}],
+    )
+    def test_inputs_whose_root_states_no_object_type_are_refused(self, inputs):
+        with pytest.raises(Unsupported, match="its inputs are no object schema"):
+            task({"name": "t", "inputs": inputs, "goal": True})
 
 
 def test_the_sampler_draws_only_values_the_schema_admits(raw_tools):

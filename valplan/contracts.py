@@ -8,8 +8,9 @@ value it already holds. So a contract is read as named slots: one per argument, 
 guaranteed result field -- nested fields too, named by their path, ``customer.id`` -- and
 one, ``$``, for a result that is no object.
 
-The slots are the ones valgebra-planning's contract reader gives (`valplan/_planning.py`), so
-the planner here and valgebra-planning's verifier read one contract alike.
+The slots are the ones valgebra-planning's contract reader gives, and a task's inputs the ones
+its task reader holds (`valplan/_planning.py`), so the planner here and valgebra-planning's
+verifier read one contract and one task alike.
 
 A result field is guaranteed only when the output schema requires it, and every object
 on its path too. An optional field may be absent, and binding it would be a call the
@@ -20,7 +21,6 @@ carries (``allOf``, ``if``/``then``, ``dependentRequired``) is not lost: the ver
 checks the assembled argument object against the whole compiled input schema as well.
 """
 
-import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -31,12 +31,11 @@ from valgebra_jsonschema import (
     SUPPORTED,
     Compiler,
     Unsupported,
-    compile_schema,
     older,
     upgrade,
 )
 
-from valplan._planning import Contract, read_contract
+from valplan import _planning as planning
 from valplan._valgebra import Validator
 
 
@@ -75,7 +74,7 @@ class Tool:
     #: universe when the tool declares none.
     output: Validator[Any] = field(default=JSON, compare=False, repr=False)
     #: The tool as valgebra-planning's contract reader reads it, which its verifier reads.
-    contract: Contract | None = field(default=None, compare=False, repr=False)
+    contract: planning.Contract | None = field(default=None, compare=False, repr=False)
 
     def arg(self, name: str) -> Slot:
         """Return the argument slot called ``name``."""
@@ -110,25 +109,6 @@ def _object(schema: object, root: object) -> Mapping[str, Any] | None:
     if isinstance(schema, dict) and schema.get("type") in ("object", ["object"]):
         return schema
     return None
-
-
-def slots(schema: Mapping[str, Any], *, required_only: bool) -> tuple[Slot, ...]:
-    """Return the property slots of an object schema, in declaration order.
-
-    A ``$ref`` inside a property resolves against ``schema``, the document it sits in. An
-    object schema without ``properties`` -- a tool that takes no arguments -- has no slots.
-    """
-    found = _object(schema, schema)
-    if found is None:
-        msg = "a contract schema is an object schema"
-        raise Unsupported(msg)
-    compiler = Compiler(schema)
-    required = set(found.get("required", []))
-    return tuple(
-        Slot(name, compiler.compile(sub), sub, name in required, schema)
-        for name, sub in found.get("properties", {}).items()
-        if name in required or not required_only
-    )
 
 
 def inhabited(found: tuple[Slot, ...], where: str) -> tuple[Slot, ...]:
@@ -172,7 +152,7 @@ def tool(spec: Mapping[str, Any]) -> Tool:
         reader = Compiler(out)
         if out is not None:
             reader.compile(out)
-        contract = read_contract(spec)
+        contract = planning.read_contract(spec)
     except Unsupported as exc:
         msg = f"tool {name!r}: {exc}"
         raise Unsupported(msg) from exc
@@ -243,33 +223,31 @@ class Task:
     name: str
     inputs: tuple[Slot, ...]
     goal: Validator[Any]
-    #: The object schema the inputs are read from, the document each input's ``$ref``
-    #: resolves in.
-    inputs_source: object = field(compare=False, repr=False)
+    #: The task as valgebra-planning's task reader reads it, which its verifier reads.
+    read: planning.Task = field(compare=False, repr=False)
     goal_source: object = field(compare=False, repr=False, default=True)
 
 
-#: The names a program gives call results, ``c1.id``: an input spelled so would be read
-#: as the result of the call it names.
-RESULT_NAME = re.compile(r"c[0-9]+\.")
-
-
 def task(spec: Mapping[str, Any]) -> Task:
-    """Read a task: ``{"name", "inputs": <object schema>, "goal": <schema>}``."""
+    """Read a task: ``{"name", "inputs": <object schema>, "goal": <schema>}``.
+
+    The inputs schema's root states ``"type": "object"``, or is a bare ``$ref`` naming such a
+    schema, and valgebra-planning's task reader (`valplan/_planning.py`) reads it whole, so the
+    planner here and valgebra-planning's verifier read one task alike: an input is each name
+    every record of the object holds, in the set valgebra-jsonschema's `Compiler.properties`
+    reads at it where the root is more than plain properties, an ``allOf`` or a ``$ref``
+    beside its type among them. A name no program spells, ``c1.id`` or ``class``, is a
+    `ValueError`.
+    """
+    name = spec["name"]
     goal = _current(spec.get("goal", True))
     schema = _current(spec["inputs"])
-    # Compiled whole first, so a malformed keyword is refused by name before the slots
-    # are read from it.
-    Compiler(schema).compile(schema)
-    inputs = inhabited(slots(schema, required_only=True), "input")
-    for slot in inputs:
-        if RESULT_NAME.match(slot.name):
-            msg = f"input {slot.name!r} is named like a call's result"
-            raise Unsupported(msg)
-    return Task(
-        spec["name"],
-        inputs,
-        compile_schema(goal) if goal is not True else JSON,
-        inputs_source=schema,
-        goal_source=goal,
+    if _object(schema, schema) is None:
+        msg = f"task {name!r}: its inputs are no object schema"
+        raise Unsupported(msg)
+    read = planning.read_task(name, schema, goal)
+    inputs = tuple(
+        Slot(var, whole.values, whole.schema, root=whole.root)
+        for var, (whole, *_) in read.held.items()
     )
+    return Task(name, inhabited(inputs, "input"), read.goal, read, goal_source=goal)

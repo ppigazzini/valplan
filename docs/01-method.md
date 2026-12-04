@@ -12,7 +12,9 @@ compiled by [`valgebra_jsonschema`](https://github.com/ppigazzini/valgebra-jsons
 argument of an input schema whose root is more than plain properties, an `allOf` or a `$ref`
 beside its type, takes the set valgebra-jsonschema's `Compiler.properties` reads at its name.
 A constraint the whole input object carries is kept: a binding is accepted only if the
-assembled argument record is proven inside the tool's whole input schema.
+assembled argument record is proven inside the tool's whole input schema. A task's inputs are
+read by valgebra-planning's task reader alike, each name every record of the inputs object
+holds, and the verifier reads that reading.
 
 ## The abstraction
 

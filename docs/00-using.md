@@ -20,10 +20,10 @@ A library directory holds two files, as `examples/helpdesk/` does.
   a required object field, to three levels, named by its path: `c1.customer.id`. Any other
   output schema -- MCP's revision 2026-07-28 lets a result be any JSON value -- gives one
   result, the whole value: `c1.$`.
-- `tasks.json` is `{"tasks": [...]}`, each task with a `name`, an `inputs` object schema
-  (what the agent holds at the start; required properties only, none named like a call's
-  result, `c1.id`) and a `goal` schema (the
-  set the answer must fall in).
+- `tasks.json` is `{"tasks": [...]}`, each task with a `name`, an `inputs` object schema whose
+  root states `"type": "object"` or is a `$ref` to one (what the agent holds at the start: each
+  name every record of it holds, as valgebra-planning's task reader reads it, a name no program
+  spells, `c1.id` or `class`, refused) and a `goal` schema (the set the answer must fall in).
 
 ## Plan and verify
 

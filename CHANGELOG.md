@@ -15,6 +15,15 @@ What changes between the versions Zenodo archives, for a reader holding a versio
   `$ref` or lists `type: ["object"]` raises `Unsupported`, where it was read through its target,
   and a `$ref` beside `type: "object"` lists the arguments its target declares, where
   valgebra-planning 0.0.14 listed the root's own `properties`, none.
+- A task's inputs are those valgebra-planning's task reader holds, reading the inputs object
+  whole, and the verifier reads that reading: each name every record of the object holds, in the
+  set valgebra-jsonschema's `Compiler.properties` reads at it, so an input an `allOf` branch
+  requires, or a `$ref` beside the object's type declares, is held in the meet of every
+  branch, where only the root's own `properties` were read and no such input was held. A name no
+  program spells, `c1.id` or `class`, raises `ValueError`, where a name spelled like a call's
+  result raised `Unsupported`, and inputs whose root states no object type, nor is a `$ref` to
+  one, raise `Unsupported`. No study's task holds such an input, and every study reads no
+  difference.
 - The rules study draws a predicate's members from a stream seeded by its names as
   valgebra-planning 0.0.15 names a predicate, its kind, a tool or an input and each step of its
   path apart, where one text joined them. valplan's bare cut and its cuts by listed values and by
@@ -64,8 +73,9 @@ What changes between the versions Zenodo archives, for a reader holding a versio
 
 ### Fixed
 
-- A task's inputs reach valgebra-planning's verifier as the object schema the task names, so an
-  input naming a definition of that object, `{"$ref": "#/$defs/id"}`, is verified. Each input's
+- A task's inputs reach valgebra-planning's verifier as the object schema the task names, a
+  root `$ref` naming one included, so an input naming a definition of that object,
+  `{"$ref": "#/$defs/id"}`, is verified. Each input's
   subschema was read apart from the document it sits in, and `verify` raised `Unsupported`, "names
   nothing in the document", for a task the task reader had read.
 - A root `$ref` of a tool's output or a task's inputs is followed through any chain, beside

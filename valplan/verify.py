@@ -60,11 +60,13 @@ def verify(
     if refused is not None:
         return [refused]
     contracts = {t.name: t.contract for t in tools if t.contract is not None}
-    read = planning.read_task(task.name, _inputs(task), task.goal_source)
     drawn = tuple(examples)
     named = _Names(by_name, frozenset(s.name for s in task.inputs))
     found = planning.verify(
-        named.block(program), contracts, read, examples=dict.fromkeys(named.refs(program), drawn)
+        named.block(program),
+        contracts,
+        task.read,
+        examples=dict.fromkeys(named.refs(program), drawn),
     )
     checks = [
         Check(link.where, link.claim, RELATION[link.verdict], next(iter(link.counterexample), None))
@@ -127,20 +129,6 @@ def _problem(step: object, tools: Mapping[str, Tool], bound: set[str]) -> str | 
             if var not in bound:
                 claim = f"{var} is bound before return"
     return claim
-
-
-def _inputs(task: Task) -> Mapping[str, object]:
-    """Return the task's inputs as valgebra-planning's `read_task` takes them.
-
-    An object schema is passed whole, so each input is read under the object's root and a
-    ``$ref`` into its ``$defs`` resolves; ``"type": ["object"]`` is ``"type": "object"``.
-    `read_task` reads no other root as one object, so the inputs of an object a bare
-    ``$ref`` names are passed one subschema each, read apart from the document.
-    """
-    source = task.inputs_source
-    if isinstance(source, Mapping) and source.get("type") in ("object", ["object"]):
-        return {**source, "type": "object"}
-    return {s.name: s.source for s in task.inputs}
 
 
 def _argument(against: str, tools: Mapping[str, Tool]) -> tuple[str, str] | None:
