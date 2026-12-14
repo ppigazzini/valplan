@@ -39,15 +39,15 @@ ROOT = Path(__file__).resolve().parent.parent
 LISTINGS = ROOT / "examples" / "census"
 #: Each server and the release read; a new release is a new study.
 SERVERS = {
-    "time": ("uvx", ["mcp-server-time==2026.11.4"]),
-    "fetch": ("uvx", ["mcp-server-fetch==2026.11.4"]),
-    "git": ("uvx", ["mcp-server-git==2026.11.4", "--repository", str(ROOT)]),
-    "everything": ("npx", ["-y", "@modelcontextprotocol/server-everything@2.2.1"]),
-    "filesystem": ("npx", ["-y", "@modelcontextprotocol/server-filesystem@2.2.0", "{scratch}"]),
-    "memory": ("npx", ["-y", "@modelcontextprotocol/server-memory@2.1.0"]),
+    "time": ("uvx", ["mcp-server-time==2026.12.5"]),
+    "fetch": ("uvx", ["mcp-server-fetch==2026.12.11"]),
+    "git": ("uvx", ["mcp-server-git==2026.12.11", "--repository", str(ROOT)]),
+    "everything": ("npx", ["-y", "@modelcontextprotocol/server-everything@2.4.1"]),
+    "filesystem": ("npx", ["-y", "@modelcontextprotocol/server-filesystem@2.4.3", "{scratch}"]),
+    "memory": ("npx", ["-y", "@modelcontextprotocol/server-memory@2.2.3"]),
     "sequential-thinking": (
         "npx",
-        ["-y", "@modelcontextprotocol/server-sequential-thinking@2.1.1"],
+        ["-y", "@modelcontextprotocol/server-sequential-thinking@2.2.1"],
     ),
 }
 #: Keywords that describe a property without narrowing it.

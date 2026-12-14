@@ -1,6 +1,6 @@
 {
   "server": "git",
-  "release": "mcp-server-git==2026.11.4",
+  "release": "mcp-server-git==2026.12.11",
   "tools": [
     {
       "name": "git_status",
@@ -9,6 +9,7 @@
         "type": "object",
         "properties": {
           "repo_path": {
+            "description": "The path to the Git repository.",
             "title": "Repo Path",
             "type": "string"
           }
@@ -32,11 +33,14 @@
         "type": "object",
         "properties": {
           "repo_path": {
+            "description": "The path to the Git repository.",
             "title": "Repo Path",
             "type": "string"
           },
           "context_lines": {
             "default": 3,
+            "description": "Number of context lines to show around each change. Must be at least 0. Defaults to 3.",
+            "minimum": 0,
             "title": "Context Lines",
             "type": "integer"
           }
@@ -60,11 +64,14 @@
         "type": "object",
         "properties": {
           "repo_path": {
+            "description": "The path to the Git repository.",
             "title": "Repo Path",
             "type": "string"
           },
           "context_lines": {
             "default": 3,
+            "description": "Number of context lines to show around each change. Must be at least 0. Defaults to 3.",
+            "minimum": 0,
             "title": "Context Lines",
             "type": "integer"
           }
@@ -88,15 +95,19 @@
         "type": "object",
         "properties": {
           "repo_path": {
+            "description": "The path to the Git repository.",
             "title": "Repo Path",
             "type": "string"
           },
           "target": {
+            "description": "A branch, tag, commit SHA or relative revision (HEAD~1) to diff the working tree against, or a revision range (main..feature, main...feature) to diff between",
             "title": "Target",
             "type": "string"
           },
           "context_lines": {
             "default": 3,
+            "description": "Number of context lines to show around each change. Must be at least 0. Defaults to 3.",
+            "minimum": 0,
             "title": "Context Lines",
             "type": "integer"
           }
@@ -121,10 +132,12 @@
         "type": "object",
         "properties": {
           "repo_path": {
+            "description": "The path to the Git repository.",
             "title": "Repo Path",
             "type": "string"
           },
           "message": {
+            "description": "The commit message",
             "title": "Message",
             "type": "string"
           }
@@ -149,10 +162,12 @@
         "type": "object",
         "properties": {
           "repo_path": {
+            "description": "The path to the Git repository.",
             "title": "Repo Path",
             "type": "string"
           },
           "files": {
+            "description": "Paths of the files to stage, relative to the repository root or absolute inside it. ['.'] stages everything",
             "items": {
               "type": "string"
             },
@@ -181,6 +196,7 @@
         "type": "object",
         "properties": {
           "repo_path": {
+            "description": "The path to the Git repository.",
             "title": "Repo Path",
             "type": "string"
           }
@@ -199,16 +215,19 @@
     },
     {
       "name": "git_log",
-      "description": "Shows the commit logs",
+      "description": "Shows the commit log, newest commit first. For the latest commits, pass only repo_path (and optionally max_count). start_timestamp and end_timestamp are optional filters for a date range: omit them unless a specific period is asked for, because a range that holds no commits returns none.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "repo_path": {
+            "description": "The path to the Git repository.",
             "title": "Repo Path",
             "type": "string"
           },
           "max_count": {
             "default": 10,
+            "description": "Maximum number of commits to show. Must be at least 1.",
+            "minimum": 1,
             "title": "Max Count",
             "type": "integer"
           },
@@ -222,7 +241,7 @@
               }
             ],
             "default": null,
-            "description": "Start timestamp for filtering commits. Accepts: ISO 8601 format (e.g., '2024-01-15T14:30:25'), relative dates (e.g., '2 weeks ago', 'yesterday'), or absolute dates (e.g., '2024-01-15', 'Jan 15 2024')",
+            "description": "Optional: only show commits at or after this time. Omit for no lower bound. Accepts: ISO 8601 format (e.g., '2024-01-15T14:30:25'), relative dates (e.g., '2 weeks ago', 'yesterday'), or absolute dates (e.g., '2024-01-15', 'Jan 15 2024')",
             "title": "Start Timestamp"
           },
           "end_timestamp": {
@@ -235,7 +254,7 @@
               }
             ],
             "default": null,
-            "description": "End timestamp for filtering commits. Accepts: ISO 8601 format (e.g., '2024-01-15T14:30:25'), relative dates (e.g., '2 weeks ago', 'yesterday'), or absolute dates (e.g., '2024-01-15', 'Jan 15 2024')",
+            "description": "Optional: only show commits at or before this time. Omit for no upper bound. Accepts: ISO 8601 format (e.g., '2024-01-15T14:30:25'), relative dates (e.g., '2 weeks ago', 'yesterday'), or absolute dates (e.g., '2024-01-15', 'Jan 15 2024')",
             "title": "End Timestamp"
           }
         },
@@ -258,10 +277,12 @@
         "type": "object",
         "properties": {
           "repo_path": {
+            "description": "The path to the Git repository.",
             "title": "Repo Path",
             "type": "string"
           },
           "branch_name": {
+            "description": "The name of the new branch to create",
             "title": "Branch Name",
             "type": "string"
           },
@@ -299,10 +320,12 @@
         "type": "object",
         "properties": {
           "repo_path": {
+            "description": "The path to the Git repository.",
             "title": "Repo Path",
             "type": "string"
           },
           "branch_name": {
+            "description": "The branch to switch to. A tag, commit SHA or remote-tracking branch is also accepted, and detaches HEAD",
             "title": "Branch Name",
             "type": "string"
           }
@@ -315,18 +338,19 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
         "openWorldHint": false
       }
     },
     {
       "name": "git_merge",
-      "description": "Merges a branch into the current branch. Fast-forward only unless fast_forward_only is false; refuses a dirty working tree, and aborts a merge that conflicts, leaving the repository unchanged",
+      "description": "Merges a branch into the current branch. Fast-forward only unless fast_forward_only is false; refuses a dirty working tree, and aborts a merge that conflicts, restoring HEAD and the tracked files (as git merge --abort does)",
       "inputSchema": {
         "type": "object",
         "properties": {
           "repo_path": {
+            "description": "The path to the Git repository.",
             "title": "Repo Path",
             "type": "string"
           },
@@ -350,7 +374,7 @@
       },
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       }
@@ -362,10 +386,12 @@
         "type": "object",
         "properties": {
           "repo_path": {
+            "description": "The path to the Git repository.",
             "title": "Repo Path",
             "type": "string"
           },
           "revision": {
+            "description": "The commit to show: a branch, tag, commit SHA or relative revision (HEAD~1). <revision>:<path> shows a file's contents or a directory's listing at that revision",
             "title": "Revision",
             "type": "string"
           }
@@ -441,7 +467,7 @@
     },
     {
       "name": "git_remote",
-      "description": "Lists the repository's remotes with their fetch and push URLs, like `git remote -v`. Credentials embedded in a URL are shown as <redacted>",
+      "description": "Lists the repository's remotes with their fetch and push URLs, like `git remote -v`. Credentials embedded in a URL's userinfo, query values or fragment are shown as <redacted>; path segments are shown as configured",
       "inputSchema": {
         "type": "object",
         "properties": {

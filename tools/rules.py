@@ -13,7 +13,7 @@ each predicate's schema by a stream seeded by its names. A row counts the cells 
 those it cannot prove empty, and how many of them hold no member found, the undecided ones: the
 first measures what a rule proves empty, the second what is left unknown.
 
-The tasks are the census's, a string to a string over the reference servers' 66 tools, and
+The tasks are the census's, a string to a string over the reference servers' 67 tools, and
 valplan's numbers family at 32 and 64 tools, seed 0, whose ranges are what the interval rule
 reads; at 128 tools valplan's cut without that rule runs past 150 s, so no count of it is
 recorded. Times are printed and not recorded.

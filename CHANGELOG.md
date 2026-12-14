@@ -10,6 +10,15 @@ What changes between the versions Zenodo archives, for a reader holding a versio
 - JSON Schema is read by [valgebra-jsonschema](https://github.com/ppigazzini/valgebra-jsonschema)
   0.0.14, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
   0.0.16's contract reader, on valgebra 0.0.40; each is held below its next `0.0.x` minor.
+- The census reads the seven reference servers at their December releases: time 2026.12.5,
+  fetch and git 2026.12.11, everything 2.4.1, filesystem 2.4.3, memory 2.2.3 and
+  sequential-thinking 2.2.1. They list 67 tools where they listed 66, everything's
+  `trigger-event` the one more, and 129 arguments, 68 of them bare, where 126 and 72: git bounds
+  `max_count` at 1 and three `context_lines` at 0. Its cut takes 40 predicates where 37,
+  `trigger-event`'s three arguments and `max_count` in, the plain integer the four git arguments
+  shared out, and gives 64 cells where 60, 22 undecided as before, asking valgebra 618 relations
+  where 507. In the planners study valplan's cut gives 68 cells where 64, and in the rules study
+  every cut of the census task keeps 67 cells where 63; no undecided count moves.
 - A tool's `inputSchema` is read only where its root states `type: "object"` itself, as
   valgebra-jsonschema 0.0.13's `read_tool` and the MCP SDK client read it: a root that is a bare
   `$ref` or lists `type: ["object"]` raises `Unsupported`, where it was read through its target,

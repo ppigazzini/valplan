@@ -3,44 +3,44 @@
   "rows": [
     {
       "task": "census",
-      "predicates": 37,
+      "predicates": 40,
       "cut": "valgebra-planning",
-      "cells": 63,
+      "cells": 67,
       "undecided": 25
     },
     {
       "task": "census",
-      "predicates": 37,
+      "predicates": 40,
       "cut": "valplan bare",
-      "cells": 63,
+      "cells": 67,
       "undecided": 28
     },
     {
       "task": "census",
-      "predicates": 37,
+      "predicates": 40,
       "cut": "valplan listed",
-      "cells": 63,
+      "cells": 67,
       "undecided": 28
     },
     {
       "task": "census",
-      "predicates": 37,
+      "predicates": 40,
       "cut": "valplan intervals",
-      "cells": 63,
+      "cells": 67,
       "undecided": 28
     },
     {
       "task": "census",
-      "predicates": 37,
+      "predicates": 40,
       "cut": "valplan union branches",
-      "cells": 63,
+      "cells": 67,
       "undecided": 28
     },
     {
       "task": "census",
-      "predicates": 37,
+      "predicates": 40,
       "cut": "valplan all",
-      "cells": 63,
+      "cells": 67,
       "undecided": 28
     },
     {

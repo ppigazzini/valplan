@@ -1,6 +1,6 @@
 {
   "server": "memory",
-  "release": "@modelcontextprotocol/server-memory@2.1.0",
+  "release": "@modelcontextprotocol/server-memory@2.2.3",
   "tools": [
     {
       "name": "create_entities",
@@ -36,7 +36,8 @@
                 "entityType",
                 "observations"
               ]
-            }
+            },
+            "description": "The entities to create, each with a name unique in the graph"
           }
         },
         "required": [
@@ -98,7 +99,7 @@
     {
       "name": "create_relations",
       "title": "Create Relations",
-      "description": "Create multiple new relations between entities in the knowledge graph. Relations should be in active voice",
+      "description": "Create multiple new relations between entities in the knowledge graph. Relations should be in active voice. A relation already in the graph, or that repeats an earlier relation in the same call, is skipped; the result lists the skipped relations in `skipped`.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -126,7 +127,8 @@
                 "to",
                 "relationType"
               ]
-            }
+            },
+            "description": "The relations to create. Both ends must name existing entities; a relation already in the graph is not added again"
           }
         },
         "required": [
@@ -138,6 +140,32 @@
         "type": "object",
         "properties": {
           "relations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "description": "The name of the entity where the relation starts"
+                },
+                "to": {
+                  "type": "string",
+                  "description": "The name of the entity where the relation ends"
+                },
+                "relationType": {
+                  "type": "string",
+                  "description": "The type of the relation"
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "relationType"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "skipped": {
             "type": "array",
             "items": {
               "type": "object",
@@ -205,7 +233,8 @@
                 "entityName",
                 "contents"
               ]
-            }
+            },
+            "description": "The observations to add, grouped by entity. Each entity must already exist; an observation it already has is not added again"
           }
         },
         "required": [
@@ -254,7 +283,7 @@
     {
       "name": "delete_entities",
       "title": "Delete Entities",
-      "description": "Delete multiple entities and their associated relations from the knowledge graph",
+      "description": "Delete whole entities from the knowledge graph, together with every relation that points to or from them and all their observations. Use it only to remove an entity entirely; to remove a link between two entities and keep both, use delete_relations, and to remove facts from an entity, use delete_observations. Cannot be undone.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -324,7 +353,8 @@
                 "entityName",
                 "observations"
               ]
-            }
+            },
+            "description": "The observations to delete, grouped by entity, each matched by its exact text"
           }
         },
         "required": [
@@ -358,7 +388,7 @@
     {
       "name": "delete_relations",
       "title": "Delete Relations",
-      "description": "Delete multiple relations from the knowledge graph",
+      "description": "Delete specific relations (from, to, relationType) from the knowledge graph and keep the entities they connect. Each relation must match an existing one exactly on all three fields; if unsure, call open_nodes (or search_nodes) first to read the stored relationType. Use it to remove a link between two entities; to remove an entity itself, use delete_entities. Cannot be undone.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",

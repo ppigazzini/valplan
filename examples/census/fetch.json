@@ -1,6 +1,6 @@
 {
   "server": "fetch",
-  "release": "mcp-server-fetch==2026.11.4",
+  "release": "mcp-server-fetch==2026.12.11",
   "tools": [
     {
       "name": "fetch",

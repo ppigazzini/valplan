@@ -16,7 +16,7 @@ planner's own synthetic family at 8, 32 and 128 tools in three seeds: valplan's 
 numbers families, and valgebra-planning's planted chain beside two kinds of distractor. Each
 task set was written by one planner's author, so a comparison holds on these sets alone.
 
-The census reads the reference servers' 66 tools apart: each planner's cut of them for a task
+The census reads the reference servers' 67 tools apart: each planner's cut of them for a task
 taking a string to a string, its cells and its undecided cells, since the census holds no task
 a program could solve. Times are printed and not recorded.
 """

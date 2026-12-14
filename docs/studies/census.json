@@ -3,7 +3,7 @@
   "rows": [
     {
       "server": "time",
-      "release": "mcp-server-time==2026.11.4",
+      "release": "mcp-server-time==2026.12.5",
       "tools": 3,
       "output schemas": 3,
       "read": 3,
@@ -13,7 +13,7 @@
     },
     {
       "server": "fetch",
-      "release": "mcp-server-fetch==2026.11.4",
+      "release": "mcp-server-fetch==2026.12.11",
       "tools": 1,
       "output schemas": 0,
       "read": 1,
@@ -23,27 +23,27 @@
     },
     {
       "server": "git",
-      "release": "mcp-server-git==2026.11.4",
+      "release": "mcp-server-git==2026.12.11",
       "tools": 14,
       "output schemas": 0,
       "read": 14,
       "arguments": 32,
-      "bare arguments": 26,
+      "bare arguments": 22,
       "result slots": 0
     },
     {
       "server": "everything",
-      "release": "@modelcontextprotocol/server-everything@2.2.1",
-      "tools": 22,
+      "release": "@modelcontextprotocol/server-everything@2.4.1",
+      "tools": 23,
       "output schemas": 2,
-      "read": 22,
-      "arguments": 28,
+      "read": 23,
+      "arguments": 31,
       "bare arguments": 15,
       "result slots": 8
     },
     {
       "server": "filesystem",
-      "release": "@modelcontextprotocol/server-filesystem@2.2.0",
+      "release": "@modelcontextprotocol/server-filesystem@2.4.3",
       "tools": 16,
       "output schemas": 16,
       "read": 16,
@@ -53,7 +53,7 @@
     },
     {
       "server": "memory",
-      "release": "@modelcontextprotocol/server-memory@2.1.0",
+      "release": "@modelcontextprotocol/server-memory@2.2.3",
       "tools": 9,
       "output schemas": 9,
       "read": 9,
@@ -63,7 +63,7 @@
     },
     {
       "server": "sequential-thinking",
-      "release": "@modelcontextprotocol/server-sequential-thinking@2.1.1",
+      "release": "@modelcontextprotocol/server-sequential-thinking@2.2.1",
       "tools": 1,
       "output schemas": 1,
       "read": 1,
@@ -73,13 +73,13 @@
     }
   ],
   "total": {
-    "tools": 66,
+    "tools": 67,
     "output schemas": 31,
     "distinct output schemas": 12,
-    "predicates": 37,
-    "cells": 60,
+    "predicates": 40,
+    "cells": 64,
     "undecided cells": 22,
     "undecided array cells": 22,
-    "relations asked": 507
+    "relations asked": 618
   }
 }

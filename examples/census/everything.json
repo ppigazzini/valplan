@@ -1,6 +1,6 @@
 {
   "server": "everything",
-  "release": "@modelcontextprotocol/server-everything@2.2.1",
+  "release": "@modelcontextprotocol/server-everything@2.4.1",
   "tools": [
     {
       "name": "echo",
@@ -265,6 +265,7 @@
         "properties": {
           "resourceType": {
             "default": "Text",
+            "description": "Whether to reference a text resource or a blob resource",
             "type": "string",
             "enum": [
               "Text",
@@ -273,7 +274,7 @@
           },
           "resourceId": {
             "default": 1,
-            "description": "ID of the text resource to fetch",
+            "description": "ID of the text or blob resource to fetch, a positive integer",
             "type": "number"
           }
         }
@@ -989,6 +990,68 @@
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {}
+      },
+      "icons": [
+        {
+          "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRjI5MzciIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTQuNyA2LjNhNCA0IDAgMCAwLTUuNCA1LjRMMyAxOGwzIDMgNi4zLTYuM2E0IDQgMCAwIDAgNS40LTUuNGwtMi41IDIuNS0yLjQtLjYtLjYtMi40eiIvPjwvc3ZnPg==",
+          "mimeType": "image/svg+xml",
+          "sizes": [
+            "any"
+          ],
+          "theme": "light"
+        },
+        {
+          "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGOUZBRkIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTQuNyA2LjNhNCA0IDAgMCAwLTUuNCA1LjRMMyAxOGwzIDMgNi4zLTYuM2E0IDQgMCAwIDAgNS40LTUuNGwtMi41IDIuNS0yLjQtLjYtLjYtMi40eiIvPjwvc3ZnPg==",
+          "mimeType": "image/svg+xml",
+          "sizes": [
+            "any"
+          ],
+          "theme": "dark"
+        }
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "trigger-event",
+      "title": "Trigger Event Tool",
+      "description": "Raises the Events extension's custom-event on every open events/stream subscribed to it. With kind error it sends a recoverable notifications/events/error instead, and with kind terminate it ends those subscriptions with notifications/events/terminated.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "kind": {
+            "default": "event",
+            "description": "event: deliver a custom-event occurrence; error: send notifications/events/error and keep the streams open; terminate: send notifications/events/terminated and close the streams",
+            "type": "string",
+            "enum": [
+              "event",
+              "error",
+              "terminate"
+            ]
+          },
+          "message": {
+            "default": "Hello from trigger-event",
+            "description": "The event's message, or the reason given for an error or termination",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "severity": {
+            "default": "info",
+            "description": "The event's severity, matched against each stream's minSeverity (kind event only)",
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "error"
+            ]
+          }
+        }
       },
       "icons": [
         {

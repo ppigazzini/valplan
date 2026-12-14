@@ -1,6 +1,6 @@
 {
   "server": "time",
-  "release": "mcp-server-time==2026.11.4",
+  "release": "mcp-server-time==2026.12.5",
   "tools": [
     {
       "name": "get_current_time",
