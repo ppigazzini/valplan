@@ -8,8 +8,8 @@ What changes between the versions Zenodo archives, for a reader holding a versio
 ### Changed
 
 - JSON Schema is read by [valgebra-jsonschema](https://github.com/ppigazzini/valgebra-jsonschema)
-  0.0.13, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
-  0.0.15's contract reader, on valgebra 0.0.39; each is held below its next `0.0.x` minor.
+  0.0.14, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
+  0.0.16's contract reader, on valgebra 0.0.40; each is held below its next `0.0.x` minor.
 - A tool's `inputSchema` is read only where its root states `type: "object"` itself, as
   valgebra-jsonschema 0.0.13's `read_tool` and the MCP SDK client read it: a root that is a bare
   `$ref` or lists `type: ["object"]` raises `Unsupported`, where it was read through its target,
