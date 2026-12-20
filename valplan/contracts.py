@@ -64,7 +64,9 @@ class Tool:
     input: Validator[Any]
     description: str = ""
     opaque: frozenset[str] = frozenset()
-    #: Keywords outside the vocabulary, read as annotations (`Compiler.ignored`).
+    #: Keywords outside the vocabulary, read as annotations, and those an older draft ignores
+    #: that draft 2020-12 would read as assertions, as a draft-07 `maximum` beside a `$ref`
+    #: (`Compiler.ignored`).
     ignored: frozenset[str] = frozenset()
     #: The input schema constrains each property on its own and nothing across them, so
     #: an argument record is inside it exactly when each bound argument is inside its own

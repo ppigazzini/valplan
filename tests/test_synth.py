@@ -388,24 +388,40 @@ class TestNames:
             read_task({"name": "t", "inputs": inputs, "goal": True})
 
 
-def test_a_tool_records_the_opaque_and_ignored_keywords_of_both_schemas():
-    (t,) = read_tools(
-        {
-            "tools": [
-                {
-                    "name": "t",
-                    "inputSchema": {"type": "object", "properties": {"x": {"x-label": 1}}},
-                    "outputSchema": {
-                        "type": "object",
-                        "properties": {"r": {"type": "array", "uniqueItems": True}},
-                        "x-note": 1,
-                    },
-                }
-            ]
+class TestKeywordRecords:
+    def test_a_tool_records_the_opaque_and_ignored_keywords_of_both_schemas(self):
+        (t,) = read_tools(
+            {
+                "tools": [
+                    {
+                        "name": "t",
+                        "inputSchema": {"type": "object", "properties": {"x": {"x-label": 1}}},
+                        "outputSchema": {
+                            "type": "object",
+                            "properties": {"r": {"type": "array", "uniqueItems": True}},
+                            "x-note": 1,
+                        },
+                    }
+                ]
+            }
+        )
+        assert t.opaque == {"uniqueItems"}
+        assert t.ignored == {"x-label", "x-note"}
+
+    def test_a_tool_records_a_bound_its_draft_ignores_beside_a_reference(self):
+        # Draft-07 reads nothing beside a `$ref` (draft-07 core, section 8.3), so the speed is any
+        # number and its `maximum` is recorded as a keyword that caps nothing.
+        speed = {"$ref": "#/definitions/speed", "maximum": 0.5}
+        schema = {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "properties": {"speed": speed},
+            "required": ["speed"],
+            "definitions": {"speed": {"type": "number"}},
         }
-    )
-    assert t.opaque == {"uniqueItems"}
-    assert t.ignored == {"x-label", "x-note"}
+        (t,) = read_tools({"tools": [{"name": "walk", "inputSchema": schema}]})
+        assert t.ignored == {"maximum"}
+        assert t.arg("speed").schema.is_valid(9)
 
 
 class TestDegenerateContracts:

@@ -186,9 +186,9 @@ class Abstraction:
 
         A union is decided a branch at a time. The identities are exact -- a meet with a
         union is the union of the meets, a complement of one the meet of the complements --
-        and valgebra 0.0.23 proves some of those meets empty only branch by branch:
-        ``boolean & (integer | null)`` stays open while ``boolean & integer`` and
-        ``boolean & null`` are proven.
+        and valgebra builds a meet of branches where it builds no set for the meet of the
+        whole unions: two unions of 70 recursive definitions each meet in 140, past the 128 it
+        builds, and a pair of their branches meets in 2.
         """
         return self._branches.get(i, [self.predicates[i]])
 
@@ -262,9 +262,10 @@ class Abstraction:
         Inside a union the cell is the union of its meets with each branch, so it is empty
         when every branch choice is; outside one it is outside every branch. The spellings
         are one set, and valgebra proves each where the other stays open: `_parts` names a
-        meet only the branches prove, and an array outside ``{"not": c} | c``, with ``c`` a
-        ``const``, is proven only whole. A cell inside more unions than `MAX_BRANCHES`
-        choices allow is asked whole alone.
+        meet only the branches build, and an array outside ``{"not": u} | u``, with ``u`` a
+        ``uniqueItems`` valgebra reads as a predicate, is proven only whole, a union
+        valgebra-jsonschema reads as every JSON value. A cell inside more unions than
+        `MAX_BRANCHES` choices allow is asked whole alone.
         """
         if _meet_empty(*self._terms(kind, pos, neg)):
             return True

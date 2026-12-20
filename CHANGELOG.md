@@ -8,8 +8,23 @@ What changes between the versions Zenodo archives, for a reader holding a versio
 ### Changed
 
 - JSON Schema is read by [valgebra-jsonschema](https://github.com/ppigazzini/valgebra-jsonschema)
-  0.0.14, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
-  0.0.16's contract reader, on valgebra 0.0.40; each is held below its next `0.0.x` minor.
+  0.0.17, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
+  0.0.18's contract reader, on valgebra 0.0.42; each is held below its next `0.0.x` minor.
+- valgebra 0.0.42 refutes the inclusion of each of the census's 22 undecided array cells in the
+  empty set, so the census's cut, which asks valgebra so where it finds no member, leaves none
+  undecided; it proves three more cells of valplan's own census cut empty, which gives 65 cells
+  where 68, 25 undecided where 28. valgebra-planning 0.0.18 reads a result field a record may
+  lack, `convert_time`'s `later_occurrence`, a record or `null`, among them, so the census's cut
+  takes 41 predicates where 40, gives 65 cells where 64 and asks 620 relations where 618. With
+  both, the rules study's cuts of the census task keep 65 cells where 67, valgebra-planning's
+  none undecided where 25 and each of valplan's 25 where 28.
+- valgebra-planning 0.0.17 and 0.0.18 expand fewer states on 19 of the planners study's 35 tasks:
+  3 to 692 on the helpdesk where 3 to 1002, 16 to 26 and 9 to 46 on valplan's strings and numbers
+  where 16 to 120 and 16 to 970. valgebra-planning 0.0.18 reads `find_customer`'s optional `name`,
+  so the helpdesk's vat-for-customer cuts 20 cells where 19. No program, stop or link moves.
+- A tool's `ignored` names each keyword its draft ignores that draft 2020-12 would read as an
+  assertion, as valgebra-jsonschema 0.0.17's compiler records it: a draft-07 `maximum` beside a
+  `$ref`, which caps nothing, is named where it was dropped with no record.
 - The census reads the seven reference servers at their December releases: time 2026.12.5,
   fetch and git 2026.12.11, everything 2.4.1, filesystem 2.4.3, memory 2.2.3 and
   sequential-thinking 2.2.1. They list 67 tools where they listed 66, everything's

@@ -76,10 +76,10 @@
     "tools": 67,
     "output schemas": 31,
     "distinct output schemas": 12,
-    "predicates": 40,
-    "cells": 64,
-    "undecided cells": 22,
-    "undecided array cells": 22,
-    "relations asked": 618
+    "predicates": 41,
+    "cells": 65,
+    "undecided cells": 0,
+    "undecided array cells": 0,
+    "relations asked": 620
   }
 }

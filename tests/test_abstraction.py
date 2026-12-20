@@ -258,10 +258,11 @@ class TestUnions:
         assert ("object", frozenset({0, 1})) not in _cells(_with_branches(closed, nullable))
 
     def test_a_cell_only_the_whole_union_proves_empty_is_dropped(self):
-        # valgebra reads the meet with a complement at a time, so a constant's two branches
-        # prove it empty; a length bound's do not.
-        long = {"minItems": 2}
-        everything = {"anyOf": [{"not": long}, long]}
+        # valgebra reads `uniqueItems` as a predicate, so the meet of its complement with its
+        # complement's stays open; valgebra-jsonschema reads a union of a schema and its `not`
+        # as every JSON value, so the whole union leaves the array cell nothing.
+        unique = {"uniqueItems": True}
+        everything = {"anyOf": [{"not": unique}, unique]}
         array = compile_schema({"type": "array"})
         parts = [compile_schema(b) for b in everything["anyOf"]]
         assert not intersection(array, *map(complement, parts)).is_empty()
