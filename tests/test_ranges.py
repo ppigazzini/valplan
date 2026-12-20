@@ -239,8 +239,9 @@ class TestBounds:
         between = [c for c in a.cells if c.kind == "integer" and c.inside == frozenset({0})]
         assert len(between) == 1
         assert between[0].status == "inhabited"
-        assert preds[0].is_valid(between[0].witness)
-        assert not preds[1].is_valid(between[0].witness)
+        (member,) = between[0].witness
+        assert preds[0].is_valid(member)
+        assert not preds[1].is_valid(member)
 
 
 def test_a_union_of_ranges_is_decided_a_range_at_a_time():

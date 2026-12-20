@@ -135,7 +135,7 @@ verifier judges every program either finds. Every link of every program found is
 
 Over the census's 67 tools, for a task taking a string to a string, each planner's own cut:
 valgebra-planning's 41 predicates give 65 cells, none undecided, as the census reads them;
-valplan's 41 give 65 cells, 25 undecided. The two cut different predicates, so the counts are
+valplan's 41 give 65 cells, none undecided. The two cut different predicates, so the counts are
 each cut's, not a measure of one rule.
 
 ## Cell rules on one cut
@@ -147,39 +147,41 @@ uv run --no-sync python tools/rules.py --check docs/studies/rules.json
 The predicates valgebra-planning's planner cuts for a task, sorted by their names, cut by
 valgebra-planning's `abstract` and by valplan's abstraction bare, with each of its three rules
 alone, and with all three. Every valplan cut gets one pool of members, drawn from each
-predicate's schema by a stream seeded by its names; `cells` counts what a cut cannot prove empty,
-`undecided` those with no member found.
+predicate's schema by a stream seeded by its names. A cell reads `cells (undecided / without a
+member)`: the cells a cut cannot prove empty, those it proves neither empty nor inhabited, and
+those valgebra proves inhabited, refuting their inclusion in the empty set, where no member is
+found.
 
 | task | predicates | valgebra-planning | valplan bare | listed values | intervals | union branches | all three |
 |---|---:|---|---|---|---|---|---|
-| census | 41 | 65 (0) | 65 (25) | 65 (25) | 65 (25) | 65 (25) | 65 (25) |
-| numbers, 32 tools | 74 | 130 (0) | 130 (12) | 130 (12) | 130 (0) | 130 (12) | 130 (0) |
-| numbers, 64 tools | 147 | 260 (0) | 260 (29) | 260 (29) | 260 (0) | 260 (29) | 260 (0) |
+| census | 41 | 65 (0 / 3) | 65 (0 / 25) | 65 (0 / 25) | 65 (0 / 25) | 65 (0 / 25) | 65 (0 / 25) |
+| numbers, 32 tools | 74 | 130 (0 / 17) | 130 (0 / 12) | 130 (0 / 12) | 130 (0 / 0) | 130 (0 / 12) | 130 (0 / 0) |
+| numbers, 64 tools | 147 | 260 (0 / 28) | 260 (0 / 29) | 260 (0 / 29) | 260 (0 / 0) | 260 (0 / 29) | 260 (0 / 0) |
 
-- **The interval rule is the one that decides here**, and it decides for valplan's own cut:
-  bare, valplan keeps valgebra-planning's 130 and 260 cells with 12 and 29 of them undecided,
-  and at 128 tools runs past 150 s; with the rule none is undecided, as in valgebra-planning's
-  cut, which reaches them with no interval rule. valgebra 0.0.34 proves eight of the bare
-  64-tool cut's cells empty, and valgebra-jsonschema 0.0.7, reading a schema's bounds as one
-  interval a kind, two more.
+- **No cut leaves a cell undecided**, and every cut of a task keeps the same cells: what one
+  proves empty, each does.
+- **The interval rule builds the members**: bare, valplan's cuts of the numbers tasks hold 12 and
+  29 cells no member is found in, which valgebra proves inhabited, and with the rule each cell
+  holds one it constructs. The rule is also what keeps the cut cheap: at 128 tools valplan's cut
+  without it runs past 150 s.
 - **Listed values and union branches decide nothing on these tasks**: each leaves the bare cut's
   counts as they are.
-- **On the census the two cuts part by 25 cells**: each keeps 65, valgebra-planning's none
-  undecided and valplan's 25, 24 of them array cells. valgebra-planning asks valgebra of a cell
-  no member lies in whether it holds a value, and valgebra 0.0.42 refutes the inclusion of each
-  in the empty set; valplan counts a cell inhabited only where a member lies, and none of its
-  three rules moves the count.
+- **On the census the two cuts part in their members alone**: valgebra-planning's, which merges
+  records drawn from several schemas into one candidate, finds a member in all but 3 of the 65
+  cells, and valplan's in all but 25, 24 of them array cells, none of its three rules finding
+  one more.
 
 ## Undecided cells
 
-None, in the helpdesk library or the synthetic ones: every cell is proven empty or proven
-inhabited by a member. The last to be decided is the helpdesk's integers inside
+None, in any study: every cell is proven empty or proven inhabited, by a member or, where none
+is found, by valgebra. In the helpdesk library and the synthetic ones every inhabited cell holds
+a member. The last to be decided is the helpdesk's integers inside
 `get_subscription.seats` (at least 1) and `vat_rate.rate_percent` (0 to 30) and outside
 `latest_invoice.amount_cents` (1 to 500000), next to `apply_discount.percent` (5 to 30 in
 steps of 5). Interval arithmetic proves the cell empty, since 1 to 30 lies inside 1 to 500000,
 and reads the step as a lattice (`valplan/ranges.py`). valgebra decides such cells too, up to 112
-ranges, and the rule is what keeps them cheap: on 64 numeric tools the rule's 262 cells, 3616
-expanded and 1.9 s are 297 cells, 59 of them undecided, 16234 expanded and 5.0 s without it.
+ranges, and the rule is what keeps them cheap and gives each a member: in the rules study the
+64-tool numbers task keeps the same 260 cells without the rule, 29 of them with no member.
 
 An undecided cell would be kept and covered, so it would cost completeness, never
 soundness. `tests/test_ranges.py` holds the interval rule to enumeration on 3000 random

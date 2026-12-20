@@ -11,7 +11,7 @@ documentation (`docs/guides/algebra.md`, "Composition recipes"). A schema is com
 valgebra-jsonschema, so the package composes only what it asks of the sets it is given.
 """
 
-from valgebra import ValidationError, Validator, complement, intersection
+from valgebra import ValidationError, Validator, complement, intersection, nothing
 
 __all__ = [
     "NOT_BOOL",
@@ -19,6 +19,7 @@ __all__ = [
     "Validator",
     "complement",
     "intersection",
+    "nothing",
 ]
 
 #: Every value but a `bool`, which subclasses `int` and so lies inside a bare `int`.

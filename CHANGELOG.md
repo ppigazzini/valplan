@@ -25,6 +25,16 @@ What changes between the versions Zenodo archives, for a reader holding a versio
 - A tool's `ignored` names each keyword its draft ignores that draft 2020-12 would read as an
   assertion, as valgebra-jsonschema 0.0.17's compiler records it: a draft-07 `maximum` beside a
   `$ref`, which caps nothing, is named where it was dropped with no record.
+- A cell no member is found in is inhabited where valgebra refutes its inclusion in the empty set,
+  a statement that some value lies in it, and shows no witness: `Cell.witness` is a tuple, the
+  member found or none. A cell whose set valgebra builds none for, past its 128 recursive
+  definitions, is not asked, its kind standing in for it. No cut of any study leaves a cell
+  undecided: valplan's cut of the census in the planners study leaves none of its 65 where it
+  left 25, and in the rules study each of valplan's census cuts none where 25 and its numbers
+  cuts without the interval rule none where 12 and 29. The rules study, at format 2, counts the
+  cells each cut shows inhabited with no member: 3 of valgebra-planning's census cut and 25 of
+  each of valplan's, and 12 and 29 of valplan's numbers cuts without the interval rule, which
+  builds a member for each cell. No cell, program or link moves.
 - The census reads the seven reference servers at their December releases: time 2026.12.5,
   fetch and git 2026.12.11, everything 2.4.1, filesystem 2.4.3, memory 2.2.3 and
   sequential-thinking 2.2.1. They list 67 tools where they listed 66, everything's

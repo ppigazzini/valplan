@@ -10,8 +10,11 @@ them, and valplan's abstraction cuts them bare, with each of its three rules alo
 three: listed values deciding a finite cell, interval arithmetic deciding a range cell, and a
 union's cell asked branch by branch. Every valplan cut is handed one pool of members, drawn from
 each predicate's schema by a stream seeded by its names. A row counts the cells a cut keeps,
-those it cannot prove empty, and how many of them hold no member found, the undecided ones: the
-first measures what a rule proves empty, the second what is left unknown.
+those it cannot prove empty; how many of them it proves neither empty nor inhabited, the
+undecided ones; and how many it proves inhabited with no member found, by valgebra's refutation
+of their inclusion in the empty set. The first measures what a rule proves empty, the second
+what is left unknown, and the third what a rule leaves valgebra to show where it builds no
+member.
 
 The tasks are the census's, a string to a string over the reference servers' 67 tools, and
 valplan's numbers family at 32 and 64 tools, seed 0, whose ranges are what the interval rule
@@ -24,6 +27,7 @@ import json
 import random
 import sys
 import time
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -37,7 +41,7 @@ from valgebra_planning.planner import predicates
 from valplan.abstraction import Abstraction
 from valplan.bench import library
 
-FORMAT = 1
+FORMAT = 2
 ROOT = Path(__file__).resolve().parent.parent
 #: Members drawn from each predicate's schema for valplan's cuts.
 DRAWS = 24
@@ -94,6 +98,15 @@ def _valplan(found: list[Predicate], pool: list[Any], rule: str) -> Abstraction:
     )
 
 
+def _counts(cells: Sequence[Any]) -> dict[str, int]:
+    """Return the cells kept, the undecided ones, and those inhabited with no member found."""
+    return {
+        "cells": len(cells),
+        "undecided": sum(cell.status == "undecided" for cell in cells),
+        "without a member": sum(cell.status == "inhabited" and not cell.witness for cell in cells),
+    }
+
+
 def study() -> tuple[dict[str, Any], list[str]]:
     """Return the study and a line of times for each cut."""
     rows, times = [], []
@@ -103,18 +116,14 @@ def study() -> tuple[dict[str, Any], list[str]]:
         start = time.perf_counter()
         cut = abstract(found)
         times.append(f"{name} / valgebra-planning: {time.perf_counter() - start:.2f} s")
-        undecided = sum(cell.status == "undecided" for cell in cut.cells)
         base = {"task": name, "predicates": len(found)}
-        rows.append(
-            {**base, "cut": "valgebra-planning", "cells": len(cut.cells), "undecided": undecided}
-        )
+        rows.append({**base, "cut": "valgebra-planning", **_counts(cut.cells)})
         pool = _pool(found)
         for rule in RULES:
             start = time.perf_counter()
-            counts = _valplan(found, pool, rule).counts()
+            cells = _valplan(found, pool, rule).cells
             times.append(f"{name} / valplan {rule}: {time.perf_counter() - start:.2f} s")
-            cells, undecided = counts["cells"], counts["undecided"]
-            rows.append({**base, "cut": f"valplan {rule}", "cells": cells, "undecided": undecided})
+            rows.append({**base, "cut": f"valplan {rule}", **_counts(cells)})
     return {"format": FORMAT, "rows": rows}, times
 
 

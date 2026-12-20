@@ -923,7 +923,7 @@
       "planner": "valplan",
       "predicates": 41,
       "cells": 65,
-      "undecided cells": 25
+      "undecided cells": 0
     }
   ]
 }

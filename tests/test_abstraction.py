@@ -327,7 +327,9 @@ class TestDefinitionLimit:
         assert outside[0].status == "inhabited"
 
     def test_a_pair_whose_meet_is_past_the_limit_keeps_its_cell_undecided(self):
-        # 70 definitions each compile; their meet holds 140, and valgebra builds 128.
+        # 70 definitions each compile; their meet holds 140, and valgebra builds 128. The cell
+        # is empty, no tag of one tree being one of the other's, and its kind, which stands in
+        # for its set, holds values: asked whether it does, it would read as inhabited.
         def wrapped(tag):
             trees = [_tree(f"{tag}{i}", f"#/allOf/0/anyOf/{i}") for i in range(70)]
             return {"allOf": [{"anyOf": trees}]}
@@ -335,6 +337,26 @@ class TestDefinitionLimit:
         a = Abstraction([compile_schema(wrapped("a")), compile_schema(wrapped("b"))])
         meet = [c for c in a.cells if c.kind == "object" and c.inside == {0, 1}]
         assert [c.status for c in meet] == ["undecided"]
+
+
+class TestInhabitedByValgebra:
+    def test_a_cell_no_member_lies_in_is_inhabited_where_valgebra_refutes_it_empty(self):
+        # No generic value matches the pattern and no member is given, so valgebra's answer is
+        # the cell's one proof, and the cell has no member to show.
+        tagged = compile_schema({"type": "string", "pattern": "^zz_[0-9]{3}$"})
+        a = Abstraction([tagged])
+        (inside,) = [a.cells[n] for n in a.cells_of(tagged)]
+        assert inside.status == "inhabited"
+        assert inside.witness == ()
+        assert a.members(a.cells_of(tagged)) == ([], False)
+
+    def test_a_cell_valgebra_neither_proves_empty_nor_inhabited_stays_undecided(self):
+        # Three distinct items drawn from two values: the cell is empty, and valgebra reads
+        # `uniqueItems` as a predicate, so it proves neither.
+        three = {"type": "array", "uniqueItems": True, "minItems": 3, "items": {"enum": [1, 2]}}
+        unique = compile_schema(three)
+        a = Abstraction([unique])
+        assert [a.cells[n].status for n in a.cells_of(unique)] == ["undecided"]
 
 
 class TestSelfCheck:

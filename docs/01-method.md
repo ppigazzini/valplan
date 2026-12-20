@@ -58,8 +58,11 @@ and small:
 A cell valgebra proves empty is dropped. A cell a concrete value falls in is *inhabited*;
 the values come from the listed constants, from a fixed set of generic values at the
 edges of common bounds, and from a sampler that draws candidates from each slot's schema
-(`valgebra_jsonschema.sample`), and membership is the only judge. Every other
-cell is *undecided* and kept: it may be empty, so the planner must still cover it.
+(`valgebra_jsonschema.sample`), and membership is the only judge. A cell no candidate falls in
+is inhabited too where valgebra refutes its inclusion in the empty set, a statement that some
+value lies in it; it has no member to show. A cell whose set valgebra builds none for, past its
+128 recursive definitions, is not asked: its kind stands in for it and proves nothing of it.
+Every other cell is *undecided* and kept: it may be empty, so the planner must still cover it.
 Keeping it can make the planner miss a program; it cannot make it accept a wrong one.
 
 ## The planner

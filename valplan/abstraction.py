@@ -11,16 +11,17 @@ outside the other.
 
 Building it is where the decision procedure works. A cell valgebra proves empty is
 dropped. A cell a concrete JSON value falls in is *inhabited*, with the value kept as its
-witness. Every other cell is *undecided*: kept, because valgebra could prove neither, and
-counted, because an undecided cell is either a spurious one the planner must still cover
-or a precision gap in the procedure. Keeping it is what makes every plan sound; it can
-only make the planner miss a plan, never accept a wrong one.
+witness, and so is a cell valgebra proves holds a value, with no witness to show. Every
+other cell is *undecided*: kept, because valgebra could prove neither, and counted, because
+an undecided cell is either a spurious one the planner must still cover or a precision gap
+in the procedure. Keeping it is what makes every plan sound; it can only make the planner
+miss a plan, never accept a wrong one.
 """
 
 import itertools
 import math
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
 from valgebra_jsonschema import (
@@ -36,7 +37,7 @@ from valgebra_jsonschema import (
     json_key,
 )
 
-from valplan._valgebra import Validator, complement, intersection
+from valplan._valgebra import Validator, complement, intersection, nothing
 from valplan.ranges import (
     PeriodTooLongError,
     fractions_empty,
@@ -110,13 +111,20 @@ class SoundnessError(AssertionError):
 
 @dataclass(frozen=True, slots=True)
 class Cell:
-    """One minterm: the predicates containing it, its exact set, and what is known of it."""
+    """One minterm: the predicates containing it, its set, and what is known of it.
+
+    ``witness`` holds a member where one is known; an inhabited cell without one is one
+    valgebra proves holds a value.
+    """
 
     inside: frozenset[int]
     kind: str = ""
     validator: Validator[Any] = field(compare=False, repr=False, default=JSON)
     status: Status = "undecided"
-    witness: Any = field(compare=False, default=None)
+    witness: tuple[Any, ...] = field(compare=False, default=())
+    #: Whether ``validator`` is the cell's set, and not its kind standing in where valgebra
+    #: builds no set that large.
+    exact: bool = field(compare=False, repr=False, default=True)
 
 
 def _meet_empty(*sets: Validator[Any]) -> bool:
@@ -165,6 +173,7 @@ class Abstraction:
         self.cells: list[Cell] = self._split()
         listed = [v for values in self._finite.values() for v in values]
         self._classify([*listed, *GENERIC, *self._found, *witnesses])
+        self._proven_inhabited()
         self._members = [
             frozenset(i for i, c in enumerate(self.cells) if p in c.inside)
             for p in range(len(self.predicates))
@@ -384,16 +393,16 @@ class Abstraction:
                     if not self._empty(kinds[name], pos, neg | {i}):
                         out.append((pos, neg | {i}, name))
             cells = out
-        return [Cell(pos, name, self._cell_set(kinds[name], pos, neg)) for pos, neg, name in cells]
+        return [self._cell(kinds[name], name, pos, neg) for pos, neg, name in cells]
 
-    def _cell_set(
-        self, kind: Validator[Any], pos: frozenset[int], neg: frozenset[int]
-    ) -> Validator[Any]:
-        """Return a cell's set, or its kind where valgebra builds no set that large."""
+    def _cell(
+        self, kind: Validator[Any], name: str, pos: frozenset[int], neg: frozenset[int]
+    ) -> Cell:
+        """Return a cell, with its kind for its set where valgebra builds no set that large."""
         try:
-            return intersection(*self._terms(kind, pos, neg))
+            return Cell(pos, name, intersection(*self._terms(kind, pos, neg)))
         except ValueError:
-            return kind
+            return Cell(pos, name, kind, exact=False)
 
     def _classify(self, witnesses: Iterable[Any]) -> None:
         index = {(c.kind, c.inside): n for n, c in enumerate(self.cells)}
@@ -412,9 +421,25 @@ class Abstraction:
             if n is None:
                 msg = f"{w!r} lies in a minterm proven empty: {sorted(inside)}"
                 raise SoundnessError(msg)
-            cell = self.cells[n]
-            if cell.status == "undecided":
-                self.cells[n] = Cell(inside, cell.kind, cell.validator, "inhabited", w)
+            if not self.cells[n].witness:
+                self.cells[n] = replace(self.cells[n], status="inhabited", witness=(w,))
+
+    def _proven_inhabited(self) -> None:
+        """Mark inhabited each undecided cell valgebra proves holds a value.
+
+        A ``not_subset`` answer to a cell's inclusion in the empty set is a statement about a
+        value, one the cell holds, so it proves the cell inhabited as a member does, where no
+        candidate lands: each is drawn from one schema, and a cell of arrays or records several
+        schemas narrow holds few of them. A cell whose set is its kind alone is not asked,
+        since a member of the kind shows nothing of the cell.
+        """
+        for n, cell in enumerate(self.cells):
+            if (
+                cell.status == "undecided"
+                and cell.exact
+                and cell.validator.relation_to(nothing) == "not_subset"
+            ):
+                self.cells[n] = replace(cell, status="inhabited")
 
     def cell_of(self, value: Any) -> int | None:
         """Return the cell ``value`` lies in, or None for a value outside the JSON kinds."""
@@ -432,7 +457,7 @@ class Abstraction:
 
         A cell inside a predicate that lists its values holds exactly the listed values that
         fall in it, so the list is complete when every cell is such a cell. Otherwise the
-        witnesses are examples, one per inhabited cell.
+        witnesses are examples, one per cell a member was found in.
         """
         complete = all(self.cells[c].inside & self._finite.keys() for c in cells)
         seen: list[Any] = []
@@ -442,9 +467,7 @@ class Abstraction:
                     if self.cell_of(v) in cells and not any(_same(v, s) for s in seen):
                         seen.append(v)
             return seen, True
-        seen += [
-            self.cells[c].witness for c in sorted(cells) if self.cells[c].status == "inhabited"
-        ]
+        seen += [w for c in sorted(cells) for w in self.cells[c].witness]
         return seen, False
 
     def index(self, predicate: Validator[Any]) -> int:
