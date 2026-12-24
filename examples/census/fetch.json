@@ -1,6 +1,6 @@
 {
   "server": "fetch",
-  "release": "mcp-server-fetch==2026.12.11",
+  "release": "mcp-server-fetch==2026.12.18",
   "tools": [
     {
       "name": "fetch",
@@ -12,7 +12,6 @@
             "description": "URL to fetch",
             "format": "uri",
             "minLength": 1,
-            "title": "Url",
             "type": "string"
           },
           "max_length": {
@@ -20,20 +19,17 @@
             "description": "Maximum number of characters to return.",
             "maximum": 999999,
             "minimum": 1,
-            "title": "Max Length",
             "type": "integer"
           },
           "start_index": {
             "default": 0,
             "description": "On return output starting at this character index, useful if a previous fetch was truncated and more context is required.",
             "minimum": 0,
-            "title": "Start Index",
             "type": "integer"
           },
           "raw": {
             "default": false,
-            "description": "Get the actual HTML content of the requested page, without simplification.",
-            "title": "Raw",
+            "description": "Return the HTTP response body without HTML simplification. Fetch does not run page JavaScript: if a script adds the text you need after page load, use a browser tool.",
             "type": "boolean"
           },
           "timeout_ms": {
@@ -41,14 +37,12 @@
             "description": "How long to wait, in milliseconds, to connect to the server and for each read of its response before giving up. Raise it for a slow server or a large download; lower it to fail fast.",
             "maximum": 600000,
             "minimum": 100,
-            "title": "Timeout Ms",
             "type": "integer"
           }
         },
         "required": [
           "url"
-        ],
-        "title": "fetchArguments"
+        ]
       },
       "annotations": {
         "readOnlyHint": true,

@@ -1,6 +1,6 @@
 {
   "server": "everything",
-  "release": "@modelcontextprotocol/server-everything@2.4.1",
+  "release": "@modelcontextprotocol/server-everything@2.5.0",
   "tools": [
     {
       "name": "echo",
@@ -1019,14 +1019,14 @@
     {
       "name": "trigger-event",
       "title": "Trigger Event Tool",
-      "description": "Raises the Events extension's custom-event on every open events/stream subscribed to it. With kind error it sends a recoverable notifications/events/error instead, and with kind terminate it ends those subscriptions with notifications/events/terminated.",
+      "description": "Raises the Events extension's custom-event on every open events/stream and webhook subscribed to it. With kind error it sends a recoverable notifications/events/error instead, and with kind terminate it ends those subscriptions with notifications/events/terminated.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "kind": {
             "default": "event",
-            "description": "event: deliver a custom-event occurrence; error: send notifications/events/error and keep the streams open; terminate: send notifications/events/terminated and close the streams",
+            "description": "event: deliver a custom-event occurrence; error: send notifications/events/error and keep the streams open; terminate: send notifications/events/terminated and close the streams, and end webhook subscriptions with a terminated envelope",
             "type": "string",
             "enum": [
               "event",

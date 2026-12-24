@@ -1,6 +1,6 @@
 {
   "server": "git",
-  "release": "mcp-server-git==2026.12.11",
+  "release": "mcp-server-git==2026.12.18",
   "tools": [
     {
       "name": "git_status",
@@ -10,14 +10,12 @@
         "properties": {
           "repo_path": {
             "description": "The path to the Git repository.",
-            "title": "Repo Path",
             "type": "string"
           }
         },
         "required": [
           "repo_path"
-        ],
-        "title": "statusArguments"
+        ]
       },
       "annotations": {
         "readOnlyHint": true,
@@ -34,21 +32,18 @@
         "properties": {
           "repo_path": {
             "description": "The path to the Git repository.",
-            "title": "Repo Path",
             "type": "string"
           },
           "context_lines": {
             "default": 3,
             "description": "Number of context lines to show around each change. Must be at least 0. Defaults to 3.",
             "minimum": 0,
-            "title": "Context Lines",
             "type": "integer"
           }
         },
         "required": [
           "repo_path"
-        ],
-        "title": "diff_unstagedArguments"
+        ]
       },
       "annotations": {
         "readOnlyHint": true,
@@ -65,21 +60,18 @@
         "properties": {
           "repo_path": {
             "description": "The path to the Git repository.",
-            "title": "Repo Path",
             "type": "string"
           },
           "context_lines": {
             "default": 3,
             "description": "Number of context lines to show around each change. Must be at least 0. Defaults to 3.",
             "minimum": 0,
-            "title": "Context Lines",
             "type": "integer"
           }
         },
         "required": [
           "repo_path"
-        ],
-        "title": "diff_stagedArguments"
+        ]
       },
       "annotations": {
         "readOnlyHint": true,
@@ -96,27 +88,129 @@
         "properties": {
           "repo_path": {
             "description": "The path to the Git repository.",
-            "title": "Repo Path",
             "type": "string"
           },
           "target": {
             "description": "A branch, tag, commit SHA or relative revision (HEAD~1) to diff the working tree against, or a revision range (main..feature, main...feature) to diff between",
-            "title": "Target",
             "type": "string"
           },
           "context_lines": {
             "default": 3,
             "description": "Number of context lines to show around each change. Must be at least 0. Defaults to 3.",
             "minimum": 0,
-            "title": "Context Lines",
             "type": "integer"
           }
         },
         "required": [
           "repo_path",
           "target"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "git_diff_summary",
+      "description": "Lists the changed files with their added and deleted line counts, without any file content, for unstaged changes, staged changes, or a revision or revision range. Untracked files are not listed",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "repo_path": {
+            "description": "The path to the Git repository.",
+            "type": "string"
+          },
+          "scope": {
+            "description": "What to summarize: 'unstaged' (what git_diff_unstaged shows), 'staged' (what git_diff_staged shows), or 'revision' (what git_diff shows for target)",
+            "enum": [
+              "unstaged",
+              "staged",
+              "revision"
+            ],
+            "type": "string"
+          },
+          "target": {
+            "default": "",
+            "description": "Required with scope 'revision', and refused with any other: a branch, tag, commit SHA or relative revision (HEAD~1) to compare the working tree with, or a revision range (main..feature, main...feature)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo_path",
+          "scope"
+        ]
+      },
+      "outputSchema": {
+        "$defs": {
+          "FileChange": {
+            "description": "One changed file and its line counts.",
+            "properties": {
+              "path": {
+                "description": "The file's path, relative to the repository root. A byte that is not valid UTF-8 is shown as U+FFFD",
+                "type": "string"
+              },
+              "added": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Lines added; null for a binary file"
+              },
+              "deleted": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Lines deleted; null for a binary file"
+              },
+              "old_path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Present only for a file Git reports as renamed or copied: the path it came from"
+              }
+            },
+            "required": [
+              "path",
+              "added",
+              "deleted"
+            ],
+            "title": "FileChange",
+            "type": "object"
+          }
+        },
+        "description": "The files that changed.",
+        "properties": {
+          "files": {
+            "description": "The changed files, in Git's order; empty when nothing changed",
+            "items": {
+              "$ref": "#/$defs/FileChange"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "files"
         ],
-        "title": "diffArguments"
+        "title": "DiffSummary",
+        "type": "object"
       },
       "annotations": {
         "readOnlyHint": true,
@@ -133,20 +227,17 @@
         "properties": {
           "repo_path": {
             "description": "The path to the Git repository.",
-            "title": "Repo Path",
             "type": "string"
           },
           "message": {
             "description": "The commit message",
-            "title": "Message",
             "type": "string"
           }
         },
         "required": [
           "repo_path",
           "message"
-        ],
-        "title": "commitArguments"
+        ]
       },
       "annotations": {
         "readOnlyHint": false,
@@ -163,7 +254,6 @@
         "properties": {
           "repo_path": {
             "description": "The path to the Git repository.",
-            "title": "Repo Path",
             "type": "string"
           },
           "files": {
@@ -172,15 +262,13 @@
               "type": "string"
             },
             "minItems": 1,
-            "title": "Files",
             "type": "array"
           }
         },
         "required": [
           "repo_path",
           "files"
-        ],
-        "title": "addArguments"
+        ]
       },
       "annotations": {
         "readOnlyHint": false,
@@ -197,14 +285,12 @@
         "properties": {
           "repo_path": {
             "description": "The path to the Git repository.",
-            "title": "Repo Path",
             "type": "string"
           }
         },
         "required": [
           "repo_path"
-        ],
-        "title": "resetArguments"
+        ]
       },
       "annotations": {
         "readOnlyHint": false,
@@ -221,14 +307,12 @@
         "properties": {
           "repo_path": {
             "description": "The path to the Git repository.",
-            "title": "Repo Path",
             "type": "string"
           },
           "max_count": {
             "default": 10,
             "description": "Maximum number of commits to show. Must be at least 1.",
             "minimum": 1,
-            "title": "Max Count",
             "type": "integer"
           },
           "start_timestamp": {
@@ -241,8 +325,7 @@
               }
             ],
             "default": null,
-            "description": "Optional: only show commits at or after this time. Omit for no lower bound. Accepts: ISO 8601 format (e.g., '2024-01-15T14:30:25'), relative dates (e.g., '2 weeks ago', 'yesterday'), or absolute dates (e.g., '2024-01-15', 'Jan 15 2024')",
-            "title": "Start Timestamp"
+            "description": "Optional: only show commits at or after this time. Omit for no lower bound. Accepts: ISO 8601 format (e.g., '2024-01-15T14:30:25'), relative dates (e.g., '2 weeks ago', 'yesterday'), or absolute dates (e.g., '2024-01-15', 'Jan 15 2024')"
           },
           "end_timestamp": {
             "anyOf": [
@@ -254,14 +337,12 @@
               }
             ],
             "default": null,
-            "description": "Optional: only show commits at or before this time. Omit for no upper bound. Accepts: ISO 8601 format (e.g., '2024-01-15T14:30:25'), relative dates (e.g., '2 weeks ago', 'yesterday'), or absolute dates (e.g., '2024-01-15', 'Jan 15 2024')",
-            "title": "End Timestamp"
+            "description": "Optional: only show commits at or before this time. Omit for no upper bound. Accepts: ISO 8601 format (e.g., '2024-01-15T14:30:25'), relative dates (e.g., '2 weeks ago', 'yesterday'), or absolute dates (e.g., '2024-01-15', 'Jan 15 2024')"
           }
         },
         "required": [
           "repo_path"
-        ],
-        "title": "logArguments"
+        ]
       },
       "annotations": {
         "readOnlyHint": true,
@@ -278,12 +359,10 @@
         "properties": {
           "repo_path": {
             "description": "The path to the Git repository.",
-            "title": "Repo Path",
             "type": "string"
           },
           "branch_name": {
             "description": "The name of the new branch to create",
-            "title": "Branch Name",
             "type": "string"
           },
           "base_branch": {
@@ -296,15 +375,13 @@
               }
             ],
             "default": null,
-            "description": "Branch, tag or commit SHA to create the branch from. Defaults to the current branch, or to the current commit when HEAD is detached",
-            "title": "Base Branch"
+            "description": "Branch, tag or commit SHA to create the branch from. Defaults to the current branch, or to the current commit when HEAD is detached"
           }
         },
         "required": [
           "repo_path",
           "branch_name"
-        ],
-        "title": "create_branchArguments"
+        ]
       },
       "annotations": {
         "readOnlyHint": false,
@@ -321,20 +398,17 @@
         "properties": {
           "repo_path": {
             "description": "The path to the Git repository.",
-            "title": "Repo Path",
             "type": "string"
           },
           "branch_name": {
             "description": "The branch to switch to. A tag, commit SHA or remote-tracking branch is also accepted, and detaches HEAD",
-            "title": "Branch Name",
             "type": "string"
           }
         },
         "required": [
           "repo_path",
           "branch_name"
-        ],
-        "title": "checkoutArguments"
+        ]
       },
       "annotations": {
         "readOnlyHint": false,
@@ -351,26 +425,22 @@
         "properties": {
           "repo_path": {
             "description": "The path to the Git repository.",
-            "title": "Repo Path",
             "type": "string"
           },
           "source_branch": {
             "description": "Branch, tag or commit to merge into the current branch",
-            "title": "Source Branch",
             "type": "string"
           },
           "fast_forward_only": {
             "default": true,
             "description": "Only fast-forward, failing if the branches have diverged. False allows a merge commit",
-            "title": "Fast Forward Only",
             "type": "boolean"
           }
         },
         "required": [
           "repo_path",
           "source_branch"
-        ],
-        "title": "mergeArguments"
+        ]
       },
       "annotations": {
         "readOnlyHint": false,
@@ -387,20 +457,17 @@
         "properties": {
           "repo_path": {
             "description": "The path to the Git repository.",
-            "title": "Repo Path",
             "type": "string"
           },
           "revision": {
             "description": "The commit to show: a branch, tag, commit SHA or relative revision (HEAD~1). <revision>:<path> shows a file's contents or a directory's listing at that revision",
-            "title": "Revision",
             "type": "string"
           }
         },
         "required": [
           "repo_path",
           "revision"
-        ],
-        "title": "showArguments"
+        ]
       },
       "annotations": {
         "readOnlyHint": true,
@@ -417,12 +484,10 @@
         "properties": {
           "repo_path": {
             "description": "The path to the Git repository.",
-            "title": "Repo Path",
             "type": "string"
           },
           "branch_type": {
             "description": "Whether to list local branches ('local'), remote branches ('remote') or all branches('all').",
-            "title": "Branch Type",
             "type": "string"
           },
           "contains": {
@@ -435,8 +500,7 @@
               }
             ],
             "default": null,
-            "description": "The commit sha that branch should contain. Do not pass anything to this param if no commit sha is specified",
-            "title": "Contains"
+            "description": "The commit sha that branch should contain. Do not pass anything to this param if no commit sha is specified"
           },
           "not_contains": {
             "anyOf": [
@@ -448,15 +512,13 @@
               }
             ],
             "default": null,
-            "description": "The commit sha that branch should NOT contain. Do not pass anything to this param if no commit sha is specified",
-            "title": "Not Contains"
+            "description": "The commit sha that branch should NOT contain. Do not pass anything to this param if no commit sha is specified"
           }
         },
         "required": [
           "repo_path",
           "branch_type"
-        ],
-        "title": "branchArguments"
+        ]
       },
       "annotations": {
         "readOnlyHint": true,
@@ -473,14 +535,12 @@
         "properties": {
           "repo_path": {
             "description": "The path to the Git repository.",
-            "title": "Repo Path",
             "type": "string"
           }
         },
         "required": [
           "repo_path"
-        ],
-        "title": "remoteArguments"
+        ]
       },
       "annotations": {
         "readOnlyHint": true,

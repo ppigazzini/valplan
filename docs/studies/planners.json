@@ -915,14 +915,14 @@
   "census": [
     {
       "planner": "valgebra-planning",
-      "predicates": 41,
-      "cells": 65,
+      "predicates": 43,
+      "cells": 94,
       "undecided cells": 0
     },
     {
       "planner": "valplan",
-      "predicates": 41,
-      "cells": 65,
+      "predicates": 43,
+      "cells": 94,
       "undecided cells": 0
     }
   ]

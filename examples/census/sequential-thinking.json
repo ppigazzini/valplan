@@ -1,6 +1,6 @@
 {
   "server": "sequential-thinking",
-  "release": "@modelcontextprotocol/server-sequential-thinking@2.2.1",
+  "release": "@modelcontextprotocol/server-sequential-thinking@2.2.2",
   "tools": [
     {
       "name": "sequentialthinking",

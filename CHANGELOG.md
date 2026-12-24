@@ -25,6 +25,16 @@ What changes between the versions Zenodo archives, for a reader holding a versio
   them, after the value it showed alone.
 - A tool's `ignored` names a keyword its draft ignores inside `oneOf`, `not`, `if` and `contains`
   too, as valgebra-jsonschema 0.0.18's compiler records it.
+- The census reads the seven reference servers at their releases of December 18: time, fetch and
+  git 2026.12.18, everything and filesystem 2.5.0, memory 2.2.4 and sequential-thinking 2.2.2.
+  They list 70 tools where 67, git's `git_diff_summary` and filesystem's `delete_file` and
+  `delete_directory` the three more, 34 with an `outputSchema` where 31, and 135 arguments, 72 of
+  them bare, where 129 and 68. Its cut takes 43 predicates where 41, `git_diff_summary`'s `scope`
+  and its list of changed files, and gives 94 cells where 65, none undecided as before, asking
+  valgebra 691 relations where 620: the list splits 28 array cells in two and `scope` a string
+  cell. valplan's cut in the planners study and every cut of the census task in the rules study
+  keep 94 cells where 65, none undecided; no member is found in 3 of valgebra-planning's, as
+  before, and in 52 of valplan's where 25.
 - valgebra 0.0.42 refutes the inclusion of each of the census's 22 undecided array cells in the
   empty set, so the census's cut, which asks valgebra so where it finds no member, leaves none
   undecided; it proves three more cells of valplan's own census cut empty, which gives 65 cells
@@ -50,7 +60,7 @@ What changes between the versions Zenodo archives, for a reader holding a versio
   cells each cut shows inhabited with no member: 3 of valgebra-planning's census cut and 25 of
   each of valplan's, and 12 and 29 of valplan's numbers cuts without the interval rule, which
   builds a member for each cell. No cell, program or link moves.
-- The census reads the seven reference servers at their December releases: time 2026.12.5,
+- The census reads the seven reference servers at their first December releases: time 2026.12.5,
   fetch and git 2026.12.11, everything 2.4.1, filesystem 2.4.3, memory 2.2.3 and
   sequential-thinking 2.2.1. They list 67 tools where they listed 66, everything's
   `trigger-event` the one more, and 129 arguments, 68 of them bare, where 126 and 72: git bounds

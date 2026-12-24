@@ -16,7 +16,7 @@ of their inclusion in the empty set. The first measures what a rule proves empty
 what is left unknown, and the third what a rule leaves valgebra to show where it builds no
 member.
 
-The tasks are the census's, a string to a string over the reference servers' 67 tools, and
+The tasks are the census's, a string to a string over the reference servers' 70 tools, and
 valplan's numbers family at 32 and 64 tools, seed 0, whose ranges are what the interval rule
 reads. Times are printed and not recorded. Each cut runs in a worker process, one per core by
 default (``--jobs``).

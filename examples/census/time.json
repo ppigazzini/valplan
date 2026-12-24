@@ -1,6 +1,6 @@
 {
   "server": "time",
-  "release": "mcp-server-time==2026.12.5",
+  "release": "mcp-server-time==2026.12.18",
   "tools": [
     {
       "name": "get_current_time",
@@ -11,28 +11,22 @@
           "timezone": {
             "default": "Europe/Rome",
             "description": "IANA timezone name (e.g., 'America/New_York', 'Europe/London'). Optional: defaults to the server's local timezone, 'Europe/Rome', when omitted.",
-            "title": "Timezone",
             "type": "string"
           }
-        },
-        "title": "get_current_timeArguments"
+        }
       },
       "outputSchema": {
         "properties": {
           "timezone": {
-            "title": "Timezone",
             "type": "string"
           },
           "datetime": {
-            "title": "Datetime",
             "type": "string"
           },
           "day_of_week": {
-            "title": "Day Of Week",
             "type": "string"
           },
           "is_dst": {
-            "title": "Is Dst",
             "type": "boolean"
           }
         },
@@ -61,25 +55,33 @@
           "source_timezone": {
             "default": "Europe/Rome",
             "description": "Source IANA timezone name (e.g., 'America/New_York', 'Europe/London'). Optional: defaults to the server's local timezone, 'Europe/Rome', when omitted.",
-            "title": "Source Timezone",
             "type": "string"
           },
           "time": {
-            "description": "Time to convert in 24-hour format (HH:MM)",
-            "title": "Time",
+            "description": "Time to convert in 24-hour format: HH:MM, HH:MM:SS or HH:MM:SS.ffffff (1 to 6 fractional digits)",
             "type": "string"
           },
           "target_timezone": {
             "default": "Europe/Rome",
             "description": "Target IANA timezone name (e.g., 'Asia/Tokyo', 'America/San_Francisco'). Optional: defaults to the server's local timezone, 'Europe/Rome', when omitted.",
-            "title": "Target Timezone",
             "type": "string"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Calendar date of the time in the source timezone, as YYYY-MM-DD (e.g., '2027-03-15'). Optional: defaults to the current date in the source timezone when omitted. Set it when the time is on another day, since UTC offsets change with daylight saving."
           }
         },
         "required": [
           "time"
-        ],
-        "title": "convert_timeArguments"
+        ]
       },
       "outputSchema": {
         "$defs": {
@@ -87,7 +89,6 @@
             "description": "The second reading of an ambiguous source time (#5196).",
             "properties": {
               "note": {
-                "title": "Note",
                 "type": "string"
               },
               "source": {
@@ -97,7 +98,6 @@
                 "$ref": "#/$defs/TimeResult"
               },
               "time_difference": {
-                "title": "Time Difference",
                 "type": "string"
               }
             },
@@ -113,19 +113,15 @@
           "TimeResult": {
             "properties": {
               "timezone": {
-                "title": "Timezone",
                 "type": "string"
               },
               "datetime": {
-                "title": "Datetime",
                 "type": "string"
               },
               "day_of_week": {
-                "title": "Day Of Week",
                 "type": "string"
               },
               "is_dst": {
-                "title": "Is Dst",
                 "type": "boolean"
               }
             },
@@ -147,7 +143,6 @@
             "$ref": "#/$defs/TimeResult"
           },
           "time_difference": {
-            "title": "Time Difference",
             "type": "string"
           },
           "later_occurrence": {
@@ -187,56 +182,46 @@
           "timezone": {
             "default": "Europe/Rome",
             "description": "IANA timezone name (e.g., 'America/New_York', 'Europe/London'). Optional: defaults to the server's local timezone, 'Europe/Rome', when omitted.",
-            "title": "Timezone",
             "type": "string"
           },
           "days_ago": {
             "default": 0,
             "description": "Whole days before now",
             "minimum": 0,
-            "title": "Days Ago",
             "type": "integer"
           },
           "hours_ago": {
             "default": 0,
             "description": "Whole hours before now",
             "minimum": 0,
-            "title": "Hours Ago",
             "type": "integer"
           },
           "minutes_ago": {
             "default": 0,
             "description": "Whole minutes before now",
             "minimum": 0,
-            "title": "Minutes Ago",
             "type": "integer"
           },
           "seconds_ago": {
             "default": 0,
             "description": "Whole seconds before now",
             "minimum": 0,
-            "title": "Seconds Ago",
             "type": "integer"
           }
-        },
-        "title": "get_time_agoArguments"
+        }
       },
       "outputSchema": {
         "properties": {
           "timezone": {
-            "title": "Timezone",
             "type": "string"
           },
           "datetime": {
-            "title": "Datetime",
             "type": "string"
           },
           "day_of_week": {
-            "title": "Day Of Week",
             "type": "string"
           },
           "is_dst": {
-            "title": "Is Dst",
             "type": "boolean"
           }
         },

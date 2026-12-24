@@ -91,13 +91,18 @@ uv run --no-sync python tools/census.py --check docs/studies/census.json
 ```
 
 The seven official MCP reference servers, each pinned to one release (`SERVERS` in
-`tools/census.py`), list 67 tools, stored as listed under `examples/census/` beside the license
+`tools/census.py`), list 70 tools, stored as listed under `examples/census/` beside the license
 they carry. valgebra-planning's contract reader reads every one through valgebra-jsonschema,
-and 31 carry an `outputSchema`, which is 12 distinct schemas, all 16 of filesystem's being one
-text wrapper. Of the 129 arguments, 68 carry a bare type and nothing more. Cut into cells
-together, as valgebra-planning's planner cuts them (its `predicates` and `abstract`), the 41
-predicates give 65 cells, none undecided: each cell no member lies in is proven inhabited by
-valgebra, which refutes its inclusion in the empty set. The cut asks valgebra 620 relations.
+and 34 carry an `outputSchema`, which is 13 distinct schemas, 17 of filesystem's 18 being one
+text wrapper. Of the 135 arguments, 72 carry a bare type and nothing more. Cut into cells
+together, as valgebra-planning's planner cuts them (its `predicates` and `abstract`), the 43
+predicates give 94 cells, none undecided: each cell no member is found in is proven inhabited by
+valgebra, which refutes its inclusion in the empty set. The cut asks valgebra 691 relations.
+
+Array cells are 63 of the 94, and one result makes 28 of them: the list of changed files that
+git's `git_diff_summary` returns splits 28 of the 35 array cells the other tools give, each
+holding lists of changed files and lists of something else. Without that tool the other 69 give
+41 predicates and 65 cells.
 
 The count reads the stored listings, with no network, so it is in the gate. A pinned server is
 not a pinned listing: its dependencies resolve when it starts and its SDK writes the schemas, so
@@ -135,9 +140,9 @@ verifier judges every program either finds. Every link of every program found is
   alone. A failure to find a strong program is the search's under the bounds and certifies
   nothing; a found program is proven link by link.
 
-Over the census's 67 tools, for a task taking a string to a string, each planner's own cut:
-valgebra-planning's 41 predicates give 65 cells, none undecided, as the census reads them;
-valplan's 41 give 65 cells, none undecided. The two cut different predicates, so the counts are
+Over the census's 70 tools, for a task taking a string to a string, each planner's own cut:
+valgebra-planning's 43 predicates give 94 cells, none undecided, as the census reads them;
+valplan's 43 give 94 cells, none undecided. The two cut different predicates, so the counts are
 each cut's, not a measure of one rule.
 
 ## Cell rules on one cut
@@ -156,7 +161,7 @@ found.
 
 | task | predicates | valgebra-planning | valplan bare | listed values | intervals | union branches | all three |
 |---|---:|---|---|---|---|---|---|
-| census | 41 | 65 (0 / 3) | 65 (0 / 25) | 65 (0 / 25) | 65 (0 / 25) | 65 (0 / 25) | 65 (0 / 25) |
+| census | 43 | 94 (0 / 3) | 94 (0 / 52) | 94 (0 / 52) | 94 (0 / 52) | 94 (0 / 52) | 94 (0 / 52) |
 | numbers, 32 tools | 74 | 130 (0 / 17) | 130 (0 / 12) | 130 (0 / 12) | 130 (0 / 0) | 130 (0 / 12) | 130 (0 / 0) |
 | numbers, 64 tools | 147 | 260 (0 / 28) | 260 (0 / 29) | 260 (0 / 29) | 260 (0 / 0) | 260 (0 / 29) | 260 (0 / 0) |
 
@@ -169,8 +174,8 @@ found.
 - **Listed values and union branches decide nothing on these tasks**: each leaves the bare cut's
   counts as they are.
 - **On the census the two cuts part in their members alone**: valgebra-planning's, which merges
-  records drawn from several schemas into one candidate, finds a member in all but 3 of the 65
-  cells, and valplan's in all but 25, 24 of them array cells, none of its three rules finding
+  records drawn from several schemas into one candidate, finds a member in all but 3 of the 94
+  cells, and valplan's in all but 52, 51 of them array cells, none of its three rules finding
   one more.
 
 ## Undecided cells

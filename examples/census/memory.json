@@ -1,6 +1,6 @@
 {
   "server": "memory",
-  "release": "@modelcontextprotocol/server-memory@2.2.3",
+  "release": "@modelcontextprotocol/server-memory@2.2.4",
   "tools": [
     {
       "name": "create_entities",
@@ -207,7 +207,7 @@
     {
       "name": "add_observations",
       "title": "Add Observations",
-      "description": "Add new observations to existing entities in the knowledge graph",
+      "description": "Add new observations to existing entities in the knowledge graph. If any entity named in the call does not exist, the whole call fails and nothing in it is saved, not even the observations for entities that do exist.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -451,7 +451,7 @@
     {
       "name": "read_graph",
       "title": "Read Graph",
-      "description": "Read the entire knowledge graph: every entity with its observations, and every relation. The result grows with the graph, so use this only when you need everything; prefer search_nodes to find entities by keyword and open_nodes to read entities whose names you know.",
+      "description": "Read the knowledge graph. Without options it returns every entity, observation and relation, so the result grows with the graph. Pass entityTypes to filter by type, or observationLimit: 0 for a cheap overview (counts instead of observations) to follow with open_nodes. Prefer search_nodes to find entities by keyword and open_nodes to read entities whose names you know.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
