@@ -101,8 +101,9 @@ valgebra, which refutes its inclusion in the empty set. The cut asks valgebra 62
 
 The count reads the stored listings, with no network, so it is in the gate. A pinned server is
 not a pinned listing: its dependencies resolve when it starts and its SDK writes the schemas, so
-`tools/census.py --refresh --check docs/studies/census.json` reads the servers again and reports
-a listing that moved. A moved listing, or a new release of a server, is a new study.
+`tools/census.py --refresh --check docs/studies/census.json` reads the servers again, names each
+listing that is not the stored one, and fails where a count moved. A moved count, or a new
+release of a server, is a new study.
 
 ## Two planners
 

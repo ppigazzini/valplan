@@ -13,10 +13,12 @@ string. A row counts what a server lists and what it carries a planner can use; 
 the cells, the undecided ones, and the relations the cut asked of valgebra, the cost a change to
 the cells moves.
 
-``--refresh`` starts each server over stdio with ``uvx`` or ``npx``, asks ``tools/list`` through
-the MCP client, rewrites its file and then counts. A pinned server is not a pinned listing: a
-server's own dependencies resolve when it starts, and its SDK writes the schemas, so a listing can
-move under an unchanged pin, and ``--refresh --check`` reports it. It needs the network and the
+``--refresh`` starts the servers side by side over stdio with ``uvx`` or ``npx``, asks each for
+``tools/list`` through the MCP client, rewrites every file once all have answered, and then
+counts. A pinned server is not a pinned listing: a server's own dependencies resolve when it
+starts, and its SDK writes the schemas, so a listing can move under an unchanged pin. Each
+listing that is not the stored one is named, and ``--check`` fails only where a count moves,
+since the time server writes its host's time zone into its schemas. It needs the network and the
 ``mcp`` extra.
 """
 
@@ -69,15 +71,35 @@ def _release(server: str) -> str:
     return arguments[1 if command == "npx" else 0]
 
 
-def refresh() -> None:
-    """Read every server's listing live, and store it."""
+async def _listings(scratch: str) -> dict[str, list[dict[str, Any]]]:
+    """Return every server's listing, the servers started side by side."""
+    async with asyncio.TaskGroup() as group:
+        asked = {
+            server: group.create_task(
+                _listing(command, [part.replace("{scratch}", scratch) for part in arguments])
+            )
+            for server, (command, arguments) in SERVERS.items()
+        }
+    return {server: task.result() for server, task in asked.items()}
+
+
+def refresh() -> list[str]:
+    """Read every server's listing live, store them all, and return the servers whose moved.
+
+    Nothing is written until each server has answered, so a server that fails leaves the stored
+    listings as they were, never some of them read anew beside the rest.
+    """
     with tempfile.TemporaryDirectory() as scratch:
-        for server, (command, arguments) in SERVERS.items():
-            argv = [argument.replace("{scratch}", scratch) for argument in arguments]
-            listing = asyncio.run(_listing(command, argv))
-            stored = {"server": server, "release": _release(server), "tools": listing}
-            text = json.dumps(stored, indent=2, ensure_ascii=False) + "\n"
-            (LISTINGS / f"{server}.json").write_text(text, encoding="utf-8")
+        listings = asyncio.run(_listings(scratch))
+    moved = []
+    for server, listing in listings.items():
+        path = LISTINGS / f"{server}.json"
+        if not path.exists() or json.loads(path.read_text(encoding="utf-8"))["tools"] != listing:
+            moved.append(server)
+        stored = {"server": server, "release": _release(server), "tools": listing}
+        text = json.dumps(stored, indent=2, ensure_ascii=False) + "\n"
+        path.write_text(text, encoding="utf-8")
+    return moved
 
 
 def _stored(server: str) -> list[dict[str, Any]]:
@@ -139,10 +161,11 @@ def main(argv: list[str]) -> int:
     out.add_argument("--check", type=Path)
     parser.add_argument("--refresh", action="store_true", help="read each listing live first")
     args = parser.parse_args(argv)
-    if args.refresh:
-        refresh()
+    moved = refresh() if args.refresh else []
     result = study()
     print(json.dumps(result, indent=2))
+    for server in moved:
+        print(f"{server}: the listing read is not the one that was stored")
     if args.json:
         args.json.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     if args.check:

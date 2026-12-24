@@ -1,8 +1,8 @@
 name: census
 
-# Each Monday, and on a dispatch, the seven reference servers are read again and each listing is
-# held to the stored one. Nothing waits on the run: a red one says a server's listing moved, which
-# is a new study, not a failure of this code.
+# Each Monday, and on a dispatch, the seven reference servers are read again, each listing that is
+# not the stored one is named, and the counts are held to the study's. Nothing waits on the run: a
+# red one says a count moved, which is a new study, not a failure of this code.
 on:
   schedule:
     - cron: "11 5 * * 1"
