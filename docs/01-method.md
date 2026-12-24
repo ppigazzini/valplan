@@ -26,21 +26,25 @@ only through an undecided cell inside one and outside the other. Narrowing a val
 static type test is set difference. This is predicate abstraction (Graf and Saidi 1997) over a
 Boolean algebra of semantic types (Frisch, Castagna and Benzaken 2008).
 
-Building the cells is where the decision procedure works, and three rules keep it exact
+Building the cells is where the decision procedure works, and five rules keep it exact
 and small:
 
 - **Kinds first.** The JSON values split into seven disjoint kinds — null, boolean,
   integer, fraction, string, array, object — and a predicate splits only the cells of the
   kinds it meets. A string pattern leaves an integer cell untouched, with no complement
   term added to it.
-- **Pairwise proofs settle most splits.** A cell inside a predicate disjoint from the new
+- **Candidates come first.** A candidate value in each half of a split settles it, one in two
+  predicates refutes that they are disjoint, and one in the first alone that it lies below the
+  second, so valgebra is asked only what no candidate answers, and no proof drops a cell a
+  candidate lies in.
+- **Pairwise proofs settle most other splits.** A cell inside a predicate disjoint from the new
   one is outside it; a cell inside a predicate below it is inside it; a cell outside a
   predicate above it is outside it. Each pair is decided once. A complement implied by a
-  positive member is left out of the cell's set. Only a split no pair settles asks
-  valgebra about the cell's whole set.
+  positive member is left out of the cell's set. Only a half no candidate lies in and no pair
+  settles is asked about whole.
 - **Listed values decide finite cells.** Inside an `enum`, `const`, boolean or null
   predicate of scalars a cell holds exactly the listed values that meet the rest of its
-  predicates, so checking each value decides the cell in both directions. An enum of
+  predicates, and each is a candidate, so a cell none lies in is empty. An enum of
   arrays or objects is left to valgebra: each number inside one has two spellings.
 - **Interval arithmetic decides range cells.** Where every predicate bearing on a cell of
   the integer or fraction kind is a range — `type`, bounds and an integral `multipleOf`,
@@ -52,16 +56,17 @@ and small:
   which has none, so no kind holds it. A step makes a range a lattice: which integers a cell holds
   repeats with the least common multiple of its steps, so one period decides it, and a
   period of more than 100000 multiples is left to valgebra. Where other predicates bear on
-  the cell too, its ranges alone still prove it empty when they leave no number: leaving
-  predicates out of a meet gives a superset.
+  the cell too, its ranges alone still prove it empty when they leave no number, since leaving
+  predicates out of a meet gives a superset, and a member built of them is one of the cell where
+  it lies in it.
 
-A cell valgebra proves empty is dropped. A cell a concrete value falls in is *inhabited*;
-the values come from the listed constants, from a fixed set of generic values at the
-edges of common bounds, and from a sampler that draws candidates from each slot's schema
-(`valgebra_jsonschema.sample`), and membership is the only judge. A cell no candidate falls in
-is inhabited too where valgebra refutes its inclusion in the empty set, a statement that some
-value lies in it; it has no member to show. A cell whose set valgebra builds none for, past its
-128 recursive definitions, is not asked: its kind stands in for it and proves nothing of it.
+A cell proven empty is dropped. A cell a candidate falls in is *inhabited*. The candidates are
+the listed constants, a fixed set of generic values at the edges of common bounds, the values a
+sampler draws from each slot's schema (`valgebra_jsonschema.sample`) and the members interval
+arithmetic builds, and membership is the only judge of each. A cell no candidate falls in is
+inhabited too where valgebra refutes its inclusion in the empty set, a statement that some value
+lies in it; it has no member to show. A cell whose set valgebra builds none for, past its 128
+recursive definitions, is not asked, and its kind stands in for its set.
 Every other cell is *undecided* and kept: it may be empty, so the planner must still cover it.
 Keeping it can make the planner miss a program; it cannot make it accept a wrong one.
 

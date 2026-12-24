@@ -79,9 +79,10 @@ every distractor's measure straddles 500.
   output schemas: no contract is broken.
 - Some programs have fewer than 4 calls: a distractor happens to shorten the chain.
 - Building the abstraction dominates the run time, which `tools/bench.py` prints beside
-  the counts and does not record: on the machine the study was produced on, 3 s for 256
-  string tools and 87 to 98 s for 256 numeric tools, where the pairwise relations of
-  597 predicates are decided one by one. The libraries run in parallel, one per core.
+  the counts and does not record: 1 s for 256 string tools and 19 s for 256 numeric tools, six
+  libraries at a time on a 16-core machine. A candidate value settles most splits and refutes
+  most relations between the 597 predicates before valgebra is asked. The libraries run in
+  parallel, one per core by default.
 
 ## Real servers
 
@@ -162,7 +163,8 @@ found.
   proves empty, each does.
 - **The interval rule builds the members**: bare, valplan's cuts of the numbers tasks hold 12 and
   29 cells no member is found in, which valgebra proves inhabited, and with the rule each cell
-  holds one it constructs.
+  holds one it constructs. The rule also keeps the cut cheap: `tools/rules.py` prints 0.9 s for
+  the 64-tool task with it and 6.8 s bare, one run each.
 - **Listed values and union branches decide nothing on these tasks**: each leaves the bare cut's
   counts as they are.
 - **On the census the two cuts part in their members alone**: valgebra-planning's, which merges

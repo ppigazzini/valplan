@@ -362,18 +362,60 @@ class TestInhabitedByValgebra:
         assert [a.cells[n].status for n in a.cells_of(unique)] == ["undecided"]
 
 
-class TestSelfCheck:
-    def test_a_false_emptiness_raises_where_a_witness_lands(self, monkeypatch):
-        # Both halves of every split called empty: the string a witness is holds no cell.
-        monkeypatch.setattr(Abstraction, "_empty", lambda *_: True)
-        with pytest.raises(SoundnessError, match="lies in a minterm proven empty"):
-            Abstraction([compile_schema({"type": "string", "minLength": 2})], ["ab"])
+def _ranges(*schemas):
+    return {compile_schema(s): r for s in schemas if (r := interval(s)) is not None}
 
-    def test_a_false_disjointness_raises_where_a_witness_lands(self, monkeypatch):
-        monkeypatch.setattr(Abstraction, "_disjoint", lambda *_: True)
-        preds = [compile_schema({"type": "string"}), compile_schema({"minLength": 1})]
-        with pytest.raises(SoundnessError, match="lies in a minterm proven empty"):
-            Abstraction(preds, ["ab"])
+
+class TestCandidates:
+    """A value in hand answers before valgebra or a rule is asked."""
+
+    def test_no_proof_drops_a_cell_a_candidate_lies_in(self, monkeypatch):
+        # Every meet answered empty: the cells left are the ones a candidate lies in.
+        monkeypatch.setattr(valplan.abstraction, "_emptiness", lambda *_: "empty")
+        a = Abstraction([compile_schema({"type": "string"}), compile_schema({"minLength": 1})])
+        assert all(c.witness for c in a.cells)
+        assert all(a.cell_of(v) is not None for v in valplan.abstraction.GENERIC)
+
+    def test_a_split_with_a_candidate_on_each_side_asks_valgebra_nothing(self, monkeypatch):
+        asked = []
+
+        def ask(*sets):
+            asked.append(sets)
+            return "empty"
+
+        monkeypatch.setattr(valplan.abstraction, "_emptiness", ask)
+        long = compile_schema({"type": "string", "minLength": 2})
+        a = Abstraction([long], ["ab"])
+        # Each other kind is asked whether the predicate meets it, and the strings never are.
+        others = [(kind, long) for name, kind in valplan.abstraction.KINDS if name != "string"]
+        assert asked == others
+        assert len([c for c in a.cells if c.kind == "string"]) == 2
+
+    def test_a_cells_witness_is_the_first_candidate_in_it_whatever_repeats_after(self):
+        # `1` is generic and before `7`, so drawing it again after `7` moves no witness.
+        low = compile_schema({"type": "integer", "minimum": 1, "maximum": 9})
+        a = Abstraction([low], [8, 7, 1])
+        (cell,) = a.cells_of(low)
+        assert a.cells[cell].witness == (1,)
+
+    def test_a_member_built_of_a_cells_ranges_is_tried_against_its_other_predicates(self):
+        # A fractional step is no range, and valgebra reads it as a predicate, so neither the
+        # ranges nor valgebra decide the numbers above 20 outside it. A member of the ranges that
+        # lies in the cell does.
+        near = {"type": "number", "exclusiveMinimum": 20, "maximum": 30.5}
+        step, above = compile_schema({"type": "number", "multipleOf": 0.3}), compile_schema(near)
+        a = Abstraction([step, above], ranges=_ranges(near))
+        (cell,) = [c for c in a.cells if c.kind == "fraction" and c.inside == {1}]
+        assert cell.status == "inhabited"
+        (member,) = cell.witness
+        assert above.is_valid(member)
+        assert not step.is_valid(member)
+
+    def test_a_member_built_outside_its_cell_raises(self, monkeypatch):
+        monkeypatch.setattr(valplan.abstraction, "member", lambda *_, **__: 5)
+        high = {"type": "integer", "minimum": 100, "maximum": 200}
+        with pytest.raises(SoundnessError, match="5 was built for a cell it lies outside"):
+            Abstraction([compile_schema(high)], ranges=_ranges(high))
 
 
 class TestFallbacks:

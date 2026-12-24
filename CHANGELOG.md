@@ -15,6 +15,11 @@ What changes between the versions Zenodo archives, for a reader holding a versio
   `enum: ["pro", "free"]` in a strong program, where the program tested the result first and
   stopped on the values the test refused. No study's library holds such a pair, and every study
   reads no difference.
+- A candidate value settles a split, or refutes a relation between two predicates, before valgebra
+  or a rule is asked, so no proof drops a cell a candidate lies in. A numeric cell its ranges alone
+  do not decide is inhabited where a member built of them lies in it: the numbers in (20, 30.5]
+  that are no multiple of 0.3 were undecided where the step was read first. No cell, program or
+  link of a study moves.
 - A tool's `ignored` names a keyword its draft ignores inside `oneOf`, `not`, `if` and `contains`
   too, as valgebra-jsonschema 0.0.18's compiler records it.
 - valgebra 0.0.42 refutes the inclusion of each of the census's 22 undecided array cells in the
