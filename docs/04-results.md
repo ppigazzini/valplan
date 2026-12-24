@@ -162,8 +162,7 @@ found.
   proves empty, each does.
 - **The interval rule builds the members**: bare, valplan's cuts of the numbers tasks hold 12 and
   29 cells no member is found in, which valgebra proves inhabited, and with the rule each cell
-  holds one it constructs. The rule is also what keeps the cut cheap: at 128 tools valplan's cut
-  without it runs past 150 s.
+  holds one it constructs.
 - **Listed values and union branches decide nothing on these tasks**: each leaves the bare cut's
   counts as they are.
 - **On the census the two cuts part in their members alone**: valgebra-planning's, which merges
@@ -179,9 +178,9 @@ a member. The last to be decided is the helpdesk's integers inside
 `get_subscription.seats` (at least 1) and `vat_rate.rate_percent` (0 to 30) and outside
 `latest_invoice.amount_cents` (1 to 500000), next to `apply_discount.percent` (5 to 30 in
 steps of 5). Interval arithmetic proves the cell empty, since 1 to 30 lies inside 1 to 500000,
-and reads the step as a lattice (`valplan/ranges.py`). valgebra decides such cells too, up to 112
-ranges, and the rule is what keeps them cheap and gives each a member: in the rules study the
-64-tool numbers task keeps the same 260 cells without the rule, 29 of them with no member.
+and reads the step as a lattice (`valplan/ranges.py`). valgebra decides such cells too, and the
+rule is what keeps them cheap and gives each a member: in the rules study the 64-tool numbers task
+keeps the same 260 cells without the rule, 29 of them with no member.
 
 An undecided cell would be kept and covered, so it would cost completeness, never
 soundness. `tests/test_ranges.py` holds the interval rule to enumeration on 3000 random

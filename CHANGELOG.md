@@ -8,8 +8,15 @@ What changes between the versions Zenodo archives, for a reader holding a versio
 ### Changed
 
 - JSON Schema is read by [valgebra-jsonschema](https://github.com/ppigazzini/valgebra-jsonschema)
-  0.0.17, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
-  0.0.18's contract reader, on valgebra 0.0.42; each is held below its next `0.0.x` minor.
+  0.0.18, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
+  0.0.19's contract reader, on valgebra 0.0.43; each is held below its next `0.0.x` minor.
+- A string `const` or `enum` and an anchored `pattern` of its words are one set, as
+  valgebra-jsonschema 0.0.18 compiles them, so a result `^(pro|free)$` fills an argument
+  `enum: ["pro", "free"]` in a strong program, where the program tested the result first and
+  stopped on the values the test refused. No study's library holds such a pair, and every study
+  reads no difference.
+- A tool's `ignored` names a keyword its draft ignores inside `oneOf`, `not`, `if` and `contains`
+  too, as valgebra-jsonschema 0.0.18's compiler records it.
 - valgebra 0.0.42 refutes the inclusion of each of the census's 22 undecided array cells in the
   empty set, so the census's cut, which asks valgebra so where it finds no member, leaves none
   undecided; it proves three more cells of valplan's own census cut empty, which gives 65 cells

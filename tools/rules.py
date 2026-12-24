@@ -18,8 +18,7 @@ member.
 
 The tasks are the census's, a string to a string over the reference servers' 67 tools, and
 valplan's numbers family at 32 and 64 tools, seed 0, whose ranges are what the interval rule
-reads; at 128 tools valplan's cut without that rule runs past 150 s, so no count of it is
-recorded. Times are printed and not recorded.
+reads. Times are printed and not recorded.
 """
 
 import argparse

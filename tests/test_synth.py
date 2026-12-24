@@ -236,6 +236,35 @@ def test_a_nullable_range_gets_a_strong_program_that_runs_on_both_halves():
         assert run(lib, task, program, {}, impls) == "r"
 
 
+def test_a_pattern_listing_the_words_of_an_enum_needs_no_test_before_it():
+    # A string `enum` and an anchored `pattern` of its words are one set, so the result lies in
+    # the argument whole.
+    key = {"type": "integer"}
+    ident = {"type": "string", "pattern": "^t_[0-9]+$"}
+
+    def record(**properties):
+        return {"type": "object", "properties": properties, "required": list(properties)}
+
+    listed = {"type": "string", "pattern": "^(pro|free)$"}
+    lib = read_tools(
+        {
+            "tools": [
+                {"name": "look", "inputSchema": record(q=key), "outputSchema": record(tier=listed)},
+                {
+                    "name": "open",
+                    "inputSchema": record(tier={"enum": ["free", "pro"]}),
+                    "outputSchema": record(id=ident),
+                },
+            ]
+        }
+    )
+    task = read_task({"name": "t", "inputs": record(q=key), "goal": ident})
+    planner, program = _plan(lib, task, weak=True)
+    assert not planner.weak
+    assert render(program) == "c1 = look(q=q)\nc2 = open(tier=c1.tier)\nreturn c2.id"
+    assert all(c.holds for c in verify(lib, task, program))
+
+
 def test_a_required_key_outside_properties_is_an_argument_of_any_value():
     out = {"type": "object", "properties": {"r": {"const": "r"}}, "required": ["r"]}
     needs_token = {
@@ -422,6 +451,18 @@ class TestKeywordRecords:
         (t,) = read_tools({"tools": [{"name": "walk", "inputSchema": schema}]})
         assert t.ignored == {"maximum"}
         assert t.arg("speed").schema.is_valid(9)
+
+    @pytest.mark.parametrize("applicator", ["anyOf", "oneOf", "allOf"])
+    def test_a_tool_records_an_ignored_bound_inside_a_branch(self, applicator):
+        speed = {applicator: [{"$ref": "#/definitions/speed", "maximum": 0.5}]}
+        schema = {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "properties": {"speed": speed},
+            "definitions": {"speed": {"type": "number"}},
+        }
+        (t,) = read_tools({"tools": [{"name": "walk", "inputSchema": schema}]})
+        assert t.ignored == {"maximum"}
 
 
 class TestDegenerateContracts:

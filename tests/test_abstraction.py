@@ -351,10 +351,13 @@ class TestInhabitedByValgebra:
         assert a.members(a.cells_of(tagged)) == ([], False)
 
     def test_a_cell_valgebra_neither_proves_empty_nor_inhabited_stays_undecided(self):
-        # Three distinct items drawn from two values: the cell is empty, and valgebra reads
-        # `uniqueItems` as a predicate, so it proves neither.
-        three = {"type": "array", "uniqueItems": True, "minItems": 3, "items": {"enum": [1, 2]}}
-        unique = compile_schema(three)
+        # Three distinct items drawn from two integers: the cell is empty, and valgebra reads
+        # `uniqueItems` as a predicate, so it proves neither. valgebra-jsonschema counts the
+        # values an `enum` lists, and none a range holds.
+        items = {"type": "integer", "minimum": 1, "maximum": 2}
+        unique = compile_schema(
+            {"type": "array", "uniqueItems": True, "minItems": 3, "items": items}
+        )
         a = Abstraction([unique])
         assert [a.cells[n].status for n in a.cells_of(unique)] == ["undecided"]
 
