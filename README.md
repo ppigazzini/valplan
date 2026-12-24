@@ -56,8 +56,7 @@ uv run python tools/rules.py --check docs/studies/rules.json
   relevance pruning keeps its chain family at 12 cells where valplan's cut grows with the
   distractors.
 - **A hand-written chain with the typical mistake** (escalating every customer) is refuted
-  at the one binding that is wrong, `c1.tier <= escalate.tier`, with the value `'free'`,
-  and at the argument record that carries it.
+  at the one binding that is wrong, `c1.tier <= escalate.tier`, with the value `'free'`.
 
 ```
 c1 = find_customer(email=email)
