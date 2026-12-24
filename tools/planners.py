@@ -18,14 +18,17 @@ task set was written by one planner's author, so a comparison holds on these set
 
 The census reads the reference servers' 67 tools apart: each planner's cut of them for a task
 taking a string to a string, its cells and its undecided cells, since the census holds no task
-a program could solve. Times are printed and not recorded.
+a program could solve. Times are printed and not recorded. Each planner runs each task in a
+worker process, one per core by default (``--jobs``).
 """
 
 import argparse
 import json
+import os
 import random
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -175,15 +178,39 @@ def _census() -> list[dict[str, Any]]:
     ]
 
 
-def study() -> tuple[dict[str, Any], list[str]]:
-    """Return the study and a line of times for each task."""
-    rows, times = [], []
-    for name, listing, specs in _libraries():
-        for spec in specs:
-            for planner, run in (("valplan", _valplan_row), ("valgebra-planning", _planning_row)):
-                row, took = run(listing, spec)
-                rows.append({"library": name, "task": spec["name"], "planner": planner, **row})
-                times.append(f"{name} / {spec['name']} / {planner}: {took:.3f} s")
+PLANNERS = {"valplan": _valplan_row, "valgebra-planning": _planning_row}
+
+
+def _run(job: tuple[str, dict[str, Any], dict[str, Any], str]) -> tuple[dict[str, Any], str]:
+    """Return one planner's row for one task, and its line of time.
+
+    A module-level function of JSON values, so a worker process can run it: valgebra validators
+    are built inside the worker, never sent to it.
+    """
+    name, listing, spec, planner = job
+    row, took = PLANNERS[planner](listing, spec)
+    line = f"{name} / {spec['name']} / {planner}: {took:.3f} s"
+    return {"library": name, "task": spec["name"], "planner": planner, **row}, line
+
+
+def study(jobs: int = 1) -> tuple[dict[str, Any], list[str]]:
+    """Return the study and a line of times for each task, run ``jobs`` at a time.
+
+    The rows come back in the order submitted, so the study is the same whatever the number of
+    workers.
+    """
+    todo = [
+        (name, listing, spec, planner)
+        for name, listing, specs in _libraries()
+        for spec in specs
+        for planner in PLANNERS
+    ]
+    if jobs > 1:
+        with ProcessPoolExecutor(max_workers=jobs) as pool:
+            done = list(pool.map(_run, todo))
+    else:
+        done = [_run(job) for job in todo]
+    rows, times = [row for row, _ in done], [line for _, line in done]
     return {"format": FORMAT, "rows": rows, "census": _census()}, times
 
 
@@ -193,8 +220,11 @@ def main(argv: list[str]) -> int:
     out = parser.add_mutually_exclusive_group()
     out.add_argument("--json", type=Path)
     out.add_argument("--check", type=Path)
+    parser.add_argument(
+        "--jobs", type=int, default=os.process_cpu_count() or 1, help="worker processes"
+    )
     args = parser.parse_args(argv)
-    result, times = study()
+    result, times = study(args.jobs)
     print("\n".join(times))
     print(json.dumps(result, indent=2))
     if args.json:

@@ -18,15 +18,18 @@ member.
 
 The tasks are the census's, a string to a string over the reference servers' 67 tools, and
 valplan's numbers family at 32 and 64 tools, seed 0, whose ranges are what the interval rule
-reads. Times are printed and not recorded.
+reads. Times are printed and not recorded. Each cut runs in a worker process, one per core by
+default (``--jobs``).
 """
 
 import argparse
 import json
+import os
 import random
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -106,24 +109,45 @@ def _counts(cells: Sequence[Any]) -> dict[str, int]:
     }
 
 
-def study() -> tuple[dict[str, Any], list[str]]:
-    """Return the study and a line of times for each cut."""
-    rows, times = [], []
-    tasks = {"census": _census(), "numbers 32": _numbers(32), "numbers 64": _numbers(64)}
-    for name, task in tasks.items():
-        found = _predicates(*task)
-        start = time.perf_counter()
-        cut = abstract(found)
-        times.append(f"{name} / valgebra-planning: {time.perf_counter() - start:.2f} s")
-        base = {"task": name, "predicates": len(found)}
-        rows.append({**base, "cut": "valgebra-planning", **_counts(cut.cells)})
-        pool = _pool(found)
-        for rule in RULES:
-            start = time.perf_counter()
-            cells = _valplan(found, pool, rule).cells
-            times.append(f"{name} / valplan {rule}: {time.perf_counter() - start:.2f} s")
-            rows.append({**base, "cut": f"valplan {rule}", **_counts(cells)})
-    return {"format": FORMAT, "rows": rows}, times
+TASKS: dict[str, Callable[[], tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]]] = {
+    "census": _census,
+    "numbers 32": lambda: _numbers(32),
+    "numbers 64": lambda: _numbers(64),
+}
+
+
+def _run(job: tuple[str, str]) -> tuple[dict[str, Any], str]:
+    """Return one cut's row for one task, and its line of time.
+
+    A module-level function of two names, so a worker process can run it: the predicates are
+    compiled inside the worker, never sent to it.
+    """
+    name, cut = job
+    found = _predicates(*TASKS[name]())
+    pool = [] if cut == "valgebra-planning" else _pool(found)
+    start = time.perf_counter()
+    if cut == "valgebra-planning":
+        cells: Sequence[Any] = abstract(found).cells
+    else:
+        cells = _valplan(found, pool, cut.removeprefix("valplan ")).cells
+    line = f"{name} / {cut}: {time.perf_counter() - start:.2f} s"
+    return {"task": name, "predicates": len(found), "cut": cut, **_counts(cells)}, line
+
+
+def study(jobs: int = 1) -> tuple[dict[str, Any], list[str]]:
+    """Return the study and a line of times for each cut, run ``jobs`` at a time.
+
+    The rows come back in the order submitted, so the study is the same whatever the number of
+    workers.
+    """
+    cuts = ["valgebra-planning", *(f"valplan {rule}" for rule in RULES)]
+    todo = [(name, cut) for name in TASKS for cut in cuts]
+    if jobs > 1:
+        with ProcessPoolExecutor(max_workers=jobs) as pool:
+            done = list(pool.map(_run, todo))
+    else:
+        done = [_run(job) for job in todo]
+    return {"format": FORMAT, "rows": [row for row, _ in done]}, [line for _, line in done]
 
 
 def main(argv: list[str]) -> int:
@@ -132,8 +156,11 @@ def main(argv: list[str]) -> int:
     out = parser.add_mutually_exclusive_group()
     out.add_argument("--json", type=Path)
     out.add_argument("--check", type=Path)
+    parser.add_argument(
+        "--jobs", type=int, default=os.process_cpu_count() or 1, help="worker processes"
+    )
     args = parser.parse_args(argv)
-    result, times = study()
+    result, times = study(args.jobs)
     print("\n".join(times))
     print(json.dumps(result, indent=2))
     if args.json:
