@@ -83,4 +83,6 @@ answer = run(library, goal_task, program, {"email": "ada@example.org"}, impls)
 
 `impls` maps each tool name to a callable from the arguments object to the result object.
 Every argument object and every result is checked against its contract; a breach raises
-`ContractError` at the call that made it.
+`ContractError` at the call that made it, naming each place and the keyword broken there:
+`find_customer returned {'customer_id': 'nope', 'tier': 'free'}, outside its output schema:
+country: required; customer_id: pattern`.

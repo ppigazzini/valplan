@@ -3,7 +3,9 @@
 The runner takes the tools as Python callables from an arguments object to a result
 object. It checks each argument object against the tool's input schema and each result
 against its whole output schema before using it, so a tool that breaks its own contract
-is named at the call, not three steps later where its value is used.
+is named at the call, not three steps later where its value is used. The error names each
+place and the keyword broken there, ``customer_id: pattern``, as valgebra-planning's contract
+writes a refusal.
 """
 
 from collections.abc import Callable, Mapping, Sequence
@@ -62,11 +64,13 @@ def run(
 def _call(tool: Tool, arguments: dict[str, Any], impl: Impl) -> dict[str, Any]:
     """Call ``impl`` and return its result slots' values, each checked against the contract."""
     if not tool.input.is_valid(arguments):
-        msg = f"{tool.name} called with {arguments!r}, outside its input schema"
+        where = _broken(tool, arguments, result=False)
+        msg = f"{tool.name} called with {arguments!r}, outside its input schema{where}"
         raise ContractError(msg)
     result = impl(arguments)
     if not tool.output.is_valid(result):
-        msg = f"{tool.name} returned {result!r}, outside its output schema"
+        where = _broken(tool, result, result=True)
+        msg = f"{tool.name} returned {result!r}, outside its output schema{where}"
         raise ContractError(msg)
     fields: dict[str, Any] = {}
     for r in tool.results:
@@ -81,3 +85,8 @@ def _call(tool: Tool, arguments: dict[str, Any], impl: Impl) -> dict[str, Any]:
             raise ContractError(msg)
         fields[r.name] = value
     return fields
+
+
+def _broken(tool: Tool, value: object, *, result: bool) -> str:
+    """Return where ``value`` breaks the tool's contract, or nothing for a tool read from none."""
+    return "" if tool.contract is None else f": {tool.contract.refused(value, result=result)}"

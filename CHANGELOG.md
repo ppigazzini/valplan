@@ -20,6 +20,9 @@ What changes between the versions Zenodo archives, for a reader holding a versio
   do not decide is inhabited where a member built of them lies in it: the numbers in (20, 30.5]
   that are no multiple of 0.3 were undecided where the step was read first. No cell, program or
   link of a study moves.
+- A run's `ContractError` for an argument record or a result names each place and the keyword
+  broken there, `customer_id: pattern`, as valgebra-planning 0.0.19's `Contract.refused` writes
+  them, after the value it showed alone.
 - A tool's `ignored` names a keyword its draft ignores inside `oneOf`, `not`, `if` and `contains`
   too, as valgebra-jsonschema 0.0.18's compiler records it.
 - valgebra 0.0.42 refutes the inclusion of each of the census's 22 undecided array cells in the

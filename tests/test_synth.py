@@ -310,13 +310,21 @@ class TestRunnerContracts:
         return lib, task, program
 
     @pytest.mark.parametrize(
-        "result",
-        [{"id": "cus_ab", "extra": 1}, {"id": "cus_abc"}, {"id": "cus_ab", "tier": "gold"}],
+        ("result", "broken"),
+        [
+            ({"id": "cus_ab", "extra": 1}, "*: additionalProperties"),
+            ({"id": "cus_abc"}, "id: maxLength"),
+            ({"id": 5, "tier": "gold"}, "id: type; tier: enum"),
+            ({"tier": "pro"}, "id: required"),
+        ],
     )
-    def test_a_result_outside_its_output_schema_is_named_at_the_call(self, result):
+    def test_a_result_outside_its_output_schema_is_named_at_the_call_and_the_keyword(
+        self, result, broken
+    ):
         lib, task, program = self._library()
-        with pytest.raises(ContractError, match="outside its output schema"):
+        with pytest.raises(ContractError) as raised:
             run(lib, task, program, {"q": "x"}, {"get": lambda _a: result})
+        assert str(raised.value) == f"get returned {result!r}, outside its output schema: {broken}"
 
     def test_a_missing_input_is_named(self):
         lib, task, program = self._library()
@@ -332,7 +340,7 @@ class TestRunnerContracts:
         lib, task, _ = self._library()
         program = (Call("c1", "get", (("q", "w"),)), Return("c1.id"))
         called = []
-        with pytest.raises(ContractError, match="outside its input schema"):
+        with pytest.raises(ContractError, match=r"outside its input schema: q: type$"):
             run(lib, task, program, {"q": "x", "w": 5}, {"get": called.append})
         assert not called
 
