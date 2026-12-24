@@ -6,4 +6,4 @@ as typed slots, `valplan.abstraction` builds the cells, `valplan.synth` plans ov
 `valplan.study` declares the files the tools publish.
 """
 
-__version__ = "0.0.1"
+__version__ = "0.0.2"

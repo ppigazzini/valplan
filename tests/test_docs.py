@@ -3,7 +3,13 @@
 import importlib.util
 import itertools
 import json
+import re
+import tomllib
 from pathlib import Path
+
+import pytest
+
+import valplan
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -20,6 +26,28 @@ def _study(name):
 def _span(values):
     low, high = min(values), max(values)
     return f"{low}" if low == high else f"{low} to {high}"
+
+
+class TestVersions:
+    """One release is named in several files, and each names the same one."""
+
+    def _project(self):
+        return tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+
+    def test_the_package_and_the_citation_state_the_projects_version(self):
+        version = self._project()["version"]
+        assert valplan.__version__ == version
+        assert f"\nversion: {version}\n" in (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+
+    @pytest.mark.parametrize("name", ["valgebra", "valgebra-jsonschema", "valgebra-planning"])
+    def test_the_citation_names_the_release_each_range_begins_at(self, name):
+        (floor,) = [
+            found[1]
+            for dependency in self._project()["dependencies"]
+            if (found := re.fullmatch(rf"{name}>=([0-9.]+),<[0-9.]+", dependency))
+        ]
+        citation = _page("CITATION.cff")
+        assert f"title: {name} version: {floor} repository-code:" in citation
 
 
 def _case_tool():
