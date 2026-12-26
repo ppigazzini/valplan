@@ -6,15 +6,16 @@
 
 The predicates are the ones valgebra-planning's planner cuts for a task (its `predicates`), in
 the order of their names, so both cuts read the same sets. valgebra-planning's `abstract` cuts
-them, and valplan's abstraction cuts them bare, with each of its three rules alone, and with all
-three: listed values deciding a finite cell, interval arithmetic deciding a range cell, and a
-union's cell asked branch by branch. Every valplan cut is handed one pool of members, drawn from
-each predicate's schema by a stream seeded by its names. A row counts the cells a cut keeps,
-those it cannot prove empty; how many of them it proves neither empty nor inhabited, the
-undecided ones; and how many it proves inhabited with no member found, by valgebra's refutation
-of their inclusion in the empty set. The first measures what a rule proves empty, the second
-what is left unknown, and the third what a rule leaves valgebra to show where it builds no
-member.
+them, and valplan's abstraction cuts them bare, with each of its five rules alone, and with all
+five: listed values deciding a finite cell; interval arithmetic deciding a range cell; the same
+arithmetic deciding a string, array or object cell by the sizes its predicates leave; records
+several predicates hold merged into one candidate; and a union's cell asked branch by branch.
+Every valplan cut is handed one pool of members, drawn from each predicate's schema by a stream
+seeded by its names. A row counts the cells a cut keeps, those it cannot prove empty; how many of
+them it proves neither empty nor inhabited, the undecided ones; and how many it proves inhabited
+with no member found, by valgebra's refutation of their inclusion in the empty set. The first
+measures what a rule proves empty, the second what is left unknown, and the third what a rule
+leaves valgebra to show where it builds no member.
 
 The tasks are the census's, a string to a string over the reference servers' 70 tools, and
 valplan's numbers family at 32 and 64 tools, seed 0, whose ranges are what the interval rule
@@ -34,7 +35,7 @@ from pathlib import Path
 from typing import Any
 
 from census import SERVERS
-from valgebra_jsonschema import Compiler, Unsupported, branches, finite, interval
+from valgebra_jsonschema import Compiler, Unsupported, branches, finite, interval, length
 from valgebra_jsonschema.sample import Sampler
 from valgebra_planning.cells import Predicate, abstract
 from valgebra_planning.contracts import read_contract, read_task
@@ -47,7 +48,7 @@ FORMAT = 2
 ROOT = Path(__file__).resolve().parent.parent
 #: Members drawn from each predicate's schema for valplan's cuts.
 DRAWS = 24
-RULES = ("bare", "listed", "intervals", "union branches", "all")
+RULES = ("bare", "listed", "intervals", "lengths", "merged records", "union branches", "all")
 
 
 def _census() -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
@@ -86,6 +87,7 @@ def _valplan(found: list[Predicate], pool: list[Any], rule: str) -> Abstraction:
     sets = [p.values for p in found]
     listed = {p.values: v for p in found if (v := finite(p.schema, p.root)) is not None}
     ranges = {p.values: r for p in found if (r := interval(p.schema)) is not None}
+    lengths = {p.values: n for p in found if (n := length(p.schema)) is not None}
     unions = {}
     for p in found:
         if (parts := branches(p.schema)) is not None:
@@ -97,6 +99,8 @@ def _valplan(found: list[Predicate], pool: list[Any], rule: str) -> Abstraction:
         finite=listed if rule in ("listed", "all") else None,
         ranges=ranges if rule in ("intervals", "all") else None,
         unions=unions if rule in ("union branches", "all") else None,
+        lengths=lengths if rule in ("lengths", "all") else None,
+        merge=rule in ("merged records", "all"),
     )
 
 

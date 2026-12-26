@@ -152,31 +152,31 @@ uv run --no-sync python tools/rules.py --check docs/studies/rules.json
 ```
 
 The predicates valgebra-planning's planner cuts for a task, sorted by their names, cut by
-valgebra-planning's `abstract` and by valplan's abstraction bare, with each of its three rules
-alone, and with all three. Every valplan cut gets one pool of members, drawn from each
+valgebra-planning's `abstract` and by valplan's abstraction bare, with each of its five rules
+alone, and with all five. Every valplan cut gets one pool of members, drawn from each
 predicate's schema by a stream seeded by its names. A cell reads `cells (undecided / without a
 member)`: the cells a cut cannot prove empty, those it proves neither empty nor inhabited, and
 those valgebra proves inhabited, refuting their inclusion in the empty set, where no member is
 found.
 
-| task | predicates | valgebra-planning | valplan bare | listed values | intervals | union branches | all three |
-|---|---:|---|---|---|---|---|---|
-| census | 43 | 94 (0 / 3) | 94 (0 / 52) | 94 (0 / 52) | 94 (0 / 52) | 94 (0 / 52) | 94 (0 / 52) |
-| numbers, 32 tools | 74 | 130 (0 / 17) | 130 (0 / 12) | 130 (0 / 12) | 130 (0 / 0) | 130 (0 / 12) | 130 (0 / 0) |
-| numbers, 64 tools | 147 | 260 (0 / 28) | 260 (0 / 29) | 260 (0 / 29) | 260 (0 / 0) | 260 (0 / 29) | 260 (0 / 0) |
+| task | predicates | valgebra-planning | valplan bare | listed values | intervals | sizes | merged records | union branches | all five |
+|---|---:|---|---|---|---|---|---|---|---|
+| census | 43 | 94 (0 / 3) | 94 (0 / 52) | 94 (0 / 52) | 94 (0 / 52) | 94 (0 / 51) | 94 (0 / 3) | 94 (0 / 52) | 94 (0 / 2) |
+| numbers, 32 tools | 74 | 130 (0 / 17) | 130 (0 / 12) | 130 (0 / 12) | 130 (0 / 0) | 130 (0 / 12) | 130 (0 / 12) | 130 (0 / 12) | 130 (0 / 0) |
+| numbers, 64 tools | 147 | 260 (0 / 28) | 260 (0 / 29) | 260 (0 / 29) | 260 (0 / 0) | 260 (0 / 29) | 260 (0 / 29) | 260 (0 / 29) | 260 (0 / 0) |
 
-- **No cut leaves a cell undecided**, and every cut of a task keeps the same cells: what one
-  proves empty, each does.
-- **The interval rule builds the members**: bare, valplan's cuts of the numbers tasks hold 12 and
-  29 cells no member is found in, which valgebra proves inhabited, and with the rule each cell
-  holds one it constructs. The rule also keeps the cut cheap: `tools/rules.py` prints 0.9 s for
-  the 64-tool task with it and 6.8 s bare, one run each.
+- **valplan's cut with its rules leaves fewer cells with no member than valgebra-planning's on
+  every task**, 2 to 3 on the census and none to 17 and 28 on the numbers. Both keep the same
+  cells, none undecided.
+- **The interval rule builds the members of the numeric cells**: bare, valplan's cuts of the
+  numbers tasks hold 12 and 29 cells no member is found in, which valgebra proves inhabited, and
+  with the rule each cell holds one it constructs. The rule also keeps the cut cheap:
+  `tools/rules.py` prints 0.8 s for the 64-tool task with it and 4.2 s bare, one run each.
+- **Merged records build those of the census**: 51 of the 52 cells bare finds no member in are
+  array cells, and an array of one record merged of several lists' lies in 49 of them. The rule of
+  sizes builds the string cell's, a text of 10001 characters, one past every bound.
 - **Listed values and union branches decide nothing on these tasks**: each leaves the bare cut's
   counts as they are.
-- **On the census the two cuts part in their members alone**: valgebra-planning's, which merges
-  records drawn from several schemas into one candidate, finds a member in all but 3 of the 94
-  cells, and valplan's in all but 52, 51 of them array cells, none of its three rules finding
-  one more.
 
 ## Undecided cells
 

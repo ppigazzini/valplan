@@ -126,14 +126,6 @@ def integer_member(pos: Sequence[Interval], neg: Sequence[Interval]) -> int | No
     return None
 
 
-def integers_empty(pos: Sequence[Interval], neg: Sequence[Interval]) -> bool:
-    """Return whether no integer lies in every range of ``pos`` and in no range of ``neg``.
-
-    Raise `PeriodTooLongError` where the steps make the question too long to walk.
-    """
-    return integer_member(pos, neg) is None
-
-
 type Piece = tuple[Bound, bool, Bound, bool]
 
 

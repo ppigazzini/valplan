@@ -3,18 +3,21 @@ import random
 from fractions import Fraction
 
 import pytest
-from valgebra_jsonschema import Interval, compile_schema, interval
+from valgebra_jsonschema import Interval, compile_schema, interval, length
 
-from valplan.abstraction import Abstraction
+from valplan.abstraction import Abstraction, SoundnessError
 from valplan.ranges import (
     PERIOD_LIMIT,
     PeriodTooLongError,
     fractions_empty,
     integer_member,
-    integers_empty,
     member,
     special_member,
 )
+
+
+def integers_empty(pos, neg):
+    return integer_member(pos, neg) is None
 
 
 def _i(lo, hi, *, integer=True, lo_open=False, hi_open=False, step=None):
@@ -284,3 +287,66 @@ class TestSpecialNumbers:
         a = Abstraction(preds, ranges=ranges)
         # Only NaN lies in neither, and NaN is a value of no schema, so no kind holds it.
         assert [c for c in a.cells if c.kind == "fraction" and not c.inside] == []
+
+
+#: What each sized kind counts, its two bound keywords and a value of a given size.
+SIZES = {
+    "string": ("minLength", "maxLength", lambda n: "x" * n),
+    "array": ("minItems", "maxItems", lambda n: [None] * n),
+    "object": ("minProperties", "maxProperties", lambda n: {str(i): None for i in range(n)}),
+}
+
+
+def _sized(schemas, **rules):
+    sets = [compile_schema(s) for s in schemas]
+    lengths = {v: n for v, s in zip(sets, schemas, strict=True) if (n := length(s)) is not None}
+    return sets, Abstraction(sets, lengths=lengths, **rules)
+
+
+class TestSizes:
+    def test_the_lengths_two_bounds_leave_none_of_hold_no_cell(self):
+        # valgebra proves every string is empty, or one character long or more, and leaves the
+        # same question open beside the listed words, which only enlarge the union.
+        schemas = [
+            {"type": "string", "minLength": 1},
+            {"type": "string", "maxLength": 1000},
+            {"enum": ["staged", "unstaged"]},
+        ]
+        sets, a = _sized(schemas)
+        outside = [c for c in a.cells if c.kind == "string" and not c.inside & {0, 1}]
+        assert outside == []
+        assert a.counts()["undecided"] == 0
+        assert all(a.cells_of(v) for v in sets)
+
+    def test_a_cell_between_two_long_bounds_holds_a_text_built_for_it(self):
+        _, a = _sized(
+            [{"type": "string", "maxLength": 1000}, {"type": "string", "maxLength": 9000}]
+        )
+        (between,) = [c for c in a.cells if c.inside == {1}]
+        assert [len(w) for w in between.witness] == [1001]
+
+    def test_a_size_too_long_to_build_is_left_to_valgebra(self):
+        _, a = _sized([{"type": "string", "minLength": 10**9}])
+        (long,) = [c for c in a.cells if c.inside == {0}]
+        assert long.status == "inhabited"
+        assert long.witness == ()
+
+    @pytest.mark.parametrize("kind", SIZES)
+    def test_every_cell_agrees_with_enumeration(self, kind):
+        # Bounds lie in [0, 6], so a value of each size to 8 falls in every cell there is.
+        least, most, build = SIZES[kind]
+        rng = random.Random(f"sizes:{kind}")
+        for _ in range(60):
+            schemas = []
+            for _ in range(rng.randrange(1, 5)):
+                bounds = {least: rng.randrange(7), most: rng.randrange(7)}
+                kept = {k: v for k, v in bounds.items() if rng.random() < 0.6}
+                schemas.append({"type": kind, **kept})
+            sets, a = _sized(schemas)
+            held = {frozenset(a.index(v) for v in sets if v.is_valid(build(n))) for n in range(9)}
+            assert {c.inside for c in a.cells if c.kind == kind} == held
+
+    def test_a_value_built_outside_its_cell_raises(self, monkeypatch):
+        monkeypatch.setattr("valplan.abstraction.integer_member", lambda *_: 2)
+        with pytest.raises(SoundnessError, match="'xx' was built for a cell it lies outside"):
+            _sized([{"type": "string", "minLength": 70, "maxLength": 80}])

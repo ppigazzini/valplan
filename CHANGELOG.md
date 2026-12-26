@@ -121,6 +121,11 @@ What changes between the versions Zenodo archives, for a reader holding a versio
   `--check` reads, and a row whose cells do not add up, or that counts more proofs than checks,
   raises `StudyError` before a byte is written, where the record's shape alone was checked.
 
+- A string, array or object cell its predicates' size bounds leave no size for is proven empty by
+  the interval rule, and one they leave a size for is shown a value of it. An object or array cell
+  is shown a record merged of one from each predicate it lies inside. In the rules study valplan's
+  cut finds a member in all but 2 of the census's 94 cells.
+
 ### Removed
 
 - The compiler, `valplan/schema.py`, and its studies of the JSON-Schema-Test-Suite,

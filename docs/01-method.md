@@ -26,7 +26,7 @@ only through an undecided cell inside one and outside the other. Narrowing a val
 static type test is set difference. This is predicate abstraction (Graf and Saidi 1997) over a
 Boolean algebra of semantic types (Frisch, Castagna and Benzaken 2008).
 
-Building the cells is where the decision procedure works, and five rules keep it exact
+Building the cells is where the decision procedure works, and seven rules keep it exact
 and small:
 
 - **Kinds first.** The JSON values split into seven disjoint kinds — null, boolean,
@@ -59,11 +59,20 @@ and small:
   the cell too, its ranges alone still prove it empty when they leave no number, since leaving
   predicates out of a meet gives a superset, and a member built of them is one of the cell where
   it lies in it.
+- **The same arithmetic decides cells by size.** A schema of `type` and its size bounds alone,
+  `minLength` and `maxLength`, `minItems` and `maxItems`, or `minProperties` and `maxProperties`,
+  is a range of the numbers of characters, items or keys. A string, array or object cell whose
+  predicates leave no size is empty, and one they leave a size is shown a value of it, up to
+  65536. A string is empty, or has a character or more: valgebra proves it of the two sets, and
+  leaves it open once a listed word joins their union.
+- **Records merge into candidates.** No draw from one schema lies in the meet of two that require
+  different keys. A record of each predicate the cell lies inside, merged into one, may, and so
+  may an array of one such record.
 
 A cell proven empty is dropped. A cell a candidate falls in is *inhabited*. The candidates are
 the listed constants, a fixed set of generic values at the edges of common bounds, the values a
-sampler draws from each slot's schema (`valgebra_jsonschema.sample`) and the members interval
-arithmetic builds, and membership is the only judge of each. A cell no candidate falls in is
+sampler draws from each slot's schema (`valgebra_jsonschema.sample`), the members interval
+arithmetic builds and the merged records, and membership is the only judge of each. A cell no candidate falls in is
 inhabited too where valgebra refutes its inclusion in the empty set, a statement that some value
 lies in it; it has no member to show. A cell whose set valgebra builds none for, past its 128
 recursive definitions, is not asked, and its kind stands in for its set.
@@ -106,7 +115,7 @@ of undecided cells otherwise (`valplan.synth.gaps`).
 Each binding is accepted only on a proof: cell inclusion, which implies inclusion of the
 predicates, plus the whole input record. The proofs come from valgebra and from three
 exact rules in this package — pairwise relations proven by valgebra, enumeration of listed
-values, interval arithmetic — each tested on its own. A static type test on a value
+values, arithmetic on ranges of numbers and of sizes — each tested on its own. A static type test on a value
 narrows by set difference over a partition, so the two branches together cover every value and overlap in
 none. An undecided cell is kept and covered. A task input or a tool result whose cells
 are all proven empty is refused: a variable no value can take lies inside every set, and a

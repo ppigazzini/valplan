@@ -36,6 +36,22 @@
     {
       "task": "census",
       "predicates": 43,
+      "cut": "valplan lengths",
+      "cells": 94,
+      "undecided": 0,
+      "without a member": 51
+    },
+    {
+      "task": "census",
+      "predicates": 43,
+      "cut": "valplan merged records",
+      "cells": 94,
+      "undecided": 0,
+      "without a member": 3
+    },
+    {
+      "task": "census",
+      "predicates": 43,
       "cut": "valplan union branches",
       "cells": 94,
       "undecided": 0,
@@ -47,7 +63,7 @@
       "cut": "valplan all",
       "cells": 94,
       "undecided": 0,
-      "without a member": 52
+      "without a member": 2
     },
     {
       "task": "numbers 32",
@@ -80,6 +96,22 @@
       "cells": 130,
       "undecided": 0,
       "without a member": 0
+    },
+    {
+      "task": "numbers 32",
+      "predicates": 74,
+      "cut": "valplan lengths",
+      "cells": 130,
+      "undecided": 0,
+      "without a member": 12
+    },
+    {
+      "task": "numbers 32",
+      "predicates": 74,
+      "cut": "valplan merged records",
+      "cells": 130,
+      "undecided": 0,
+      "without a member": 12
     },
     {
       "task": "numbers 32",
@@ -128,6 +160,22 @@
       "cells": 260,
       "undecided": 0,
       "without a member": 0
+    },
+    {
+      "task": "numbers 64",
+      "predicates": 147,
+      "cut": "valplan lengths",
+      "cells": 260,
+      "undecided": 0,
+      "without a member": 29
+    },
+    {
+      "task": "numbers 64",
+      "predicates": 147,
+      "cut": "valplan merged records",
+      "cells": 260,
+      "undecided": 0,
+      "without a member": 29
     },
     {
       "task": "numbers 64",

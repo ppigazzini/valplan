@@ -448,3 +448,38 @@ class TestFallbacks:
         meet = a.cells_of(u) & a.cells_of(r)
         assert meet
         assert all(a.cells[i].status == "inhabited" for i in meet)
+
+
+_LEFT = {"type": "object", "properties": {"a": {"type": "integer"}}, "required": ["a"]}
+_RIGHT = {"type": "object", "properties": {"b": {"type": "string"}}, "required": ["b"]}
+_DRAWN = ({"a": 1}, {"b": "x"})
+
+
+class TestMergedRecords:
+    """No draw from one schema lies in the meet of two that require different keys."""
+
+    @staticmethod
+    def _meet(schemas, drawn, *, merge):
+        a = Abstraction([compile_schema(s) for s in schemas], drawn, merge=merge)
+        (cell,) = [c for c in a.cells if c.inside == {0, 1}]
+        return cell
+
+    def test_a_record_of_each_schema_shows_the_meet_of_two_holds_one(self):
+        cell = self._meet((_LEFT, _RIGHT), _DRAWN, merge=True)
+        assert cell.witness == ({"a": 1, "b": "x"},)
+
+    def test_an_array_is_built_of_one_merged_record(self):
+        lists = [{"type": "array", "items": s, "minItems": 1} for s in (_LEFT, _RIGHT)]
+        cell = self._meet(lists, [[d] for d in _DRAWN], merge=True)
+        assert cell.witness == ([{"a": 1, "b": "x"}],)
+
+    def test_without_the_rule_valgebra_shows_the_meet_holds_a_value_and_gives_none(self):
+        cell = self._meet((_LEFT, _RIGHT), _DRAWN, merge=False)
+        assert cell.status == "inhabited"
+        assert cell.witness == ()
+
+    def test_a_merged_record_outside_the_cell_is_no_member_of_it(self):
+        # The two give `a` disjoint sets, so no record lies in both.
+        other = {"type": "object", "properties": {"a": {"type": "string"}}, "required": ["a"]}
+        a = Abstraction([compile_schema(s) for s in (_LEFT, other)], [{"a": 1}, {"a": "x"}])
+        assert not [c for c in a.cells if c.inside == {0, 1}]

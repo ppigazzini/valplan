@@ -23,6 +23,7 @@ import itertools
 import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from fractions import Fraction
 from typing import Any, Literal
 
 from valgebra_jsonschema import (
@@ -35,6 +36,7 @@ from valgebra_jsonschema import (
     OBJECT,
     STRING,
     Interval,
+    Length,
     json_key,
 )
 
@@ -42,7 +44,7 @@ from valplan._valgebra import Validator, complement, intersection, nothing
 from valplan.ranges import (
     PeriodTooLongError,
     fractions_empty,
-    integers_empty,
+    integer_member,
     member,
     special_member,
 )
@@ -102,6 +104,18 @@ GENERIC: tuple[Any, ...] = (
 )
 
 
+#: The kinds a schema bounds the size of: a string's characters, an array's items, an object's keys.
+SIZED = frozenset({"string", "array", "object"})
+
+#: The largest value built to show a cell bounded by sizes holds one; a longer is left to valgebra.
+MAX_SIZE = 1 << 16
+
+#: How many records of each predicate a merged candidate is built of.
+MERGED = 4
+
+#: Every size a value may have.
+_COUNT = Interval(integer=True, low=Fraction(0))
+
 #: How many branch choices one emptiness question may distribute into before the cell is
 #: asked about whole alone: each union in a cell multiplies them.
 MAX_BRANCHES = 32
@@ -156,6 +170,35 @@ def _emptiness(*sets: Validator[Any]) -> Emptiness:
     return "inhabited" if relation == "not_subset" else "undecided"
 
 
+def _built(
+    kind: str, inside: Sequence[Interval], outside: Sequence[Interval]
+) -> tuple[Any, ...] | None:
+    """Return a value of ``kind`` in every range ``inside`` and in none ``outside``, by arithmetic.
+
+    The empty tuple says there is none, and None that there is one no value was built for: a cell
+    of reals holding no float, or a size past `MAX_SIZE`. The ranges of a sized kind bound its
+    size, a number of characters, items or keys.
+    """
+    if kind == "fraction":
+        special = special_member(inside, outside)
+        if special is None and fractions_empty(inside, outside):
+            return ()
+        found = member(inside, outside, integer=False)
+        found = special if found is None else found
+        return None if found is None else (found,)
+    if kind == "integer":
+        whole = member(inside, outside, integer=True)
+        return () if whole is None else (whole,)
+    size = integer_member([_COUNT, *inside], outside)
+    if size is None:
+        return ()
+    if size > MAX_SIZE:
+        return None
+    if kind == "string":
+        return ("x" * size,)
+    return ([None] * size,) if kind == "array" else (dict.fromkeys(map(str, range(size))),)
+
+
 def _distinct(values: Iterable[Any]) -> list[Any]:
     """Return ``values`` with each JSON value once, at its first place.
 
@@ -178,6 +221,9 @@ class Abstraction:
         finite: Mapping[Validator[Any], Sequence[Any]] | None = None,
         ranges: Mapping[Validator[Any], Interval] | None = None,
         unions: Mapping[Validator[Any], Sequence[Validator[Any]]] | None = None,
+        lengths: Mapping[Validator[Any], Length] | None = None,
+        *,
+        merge: bool = True,
     ) -> None:
         self.predicates: list[Validator[Any]] = []
         self._ids: dict[Validator[Any], int] = {}
@@ -186,10 +232,13 @@ class Abstraction:
         self._finite = {
             self._ids[p]: list(values) for p, values in (finite or {}).items() if p in self._ids
         }
-        self._ranges = {self._ids[p]: r for p, r in (ranges or {}).items() if p in self._ids}
-        #: Every range given, by its set: a union's branches have theirs here too.
-        self._profiles = dict(ranges or {})
+        #: Every range and every size given, by its set: a union's branches have theirs too.
+        self._ranges = dict(ranges or {})
+        self._lengths = dict(lengths or {})
         self._forms: dict[tuple[int, str], list[Interval] | None] = {}
+        #: Whether records of several predicates are merged into candidates, and those read so far.
+        self._merge = merge
+        self._drawn: dict[tuple[int, str], list[dict[str, Any]]] = {}
         self._branches = {
             self._ids[p]: list(parts)
             for p, parts in (unions or {}).items()
@@ -297,6 +346,8 @@ class Abstraction:
             found = self._by_ranges(part.kind, inside, outside)
             if found == ():
                 return []
+            if found is None and self._merge:
+                found = self._merged(part.kind, inside, outside)
             if found is None:
                 emptiness = self._asked(dict(KINDS)[part.kind], inside, outside)
             else:
@@ -305,6 +356,33 @@ class Abstraction:
         if emptiness == "empty":
             return []
         return [_Part(part.kind, inside, outside, held, proven=emptiness == "inhabited")]
+
+    def _merged(self, kind: str, pos: set[int], neg: set[int]) -> tuple[Any, ...] | None:
+        """Return a member of an object or array cell merged of its predicates' records, or None.
+
+        A record drawn from one schema carries that schema's keys and rarely another's, so no draw
+        lies in the meet of two that require different keys, and a record of each merged into one
+        may. An array is built of one such record. The predicates are merged in their order and in
+        the reverse, since the last gives a key two of them hold. Membership alone judges each.
+        """
+        if kind not in {"array", "object"} or len(pos) < 2:  # noqa: PLR2004
+            return None
+        records = [found for p in sorted(pos) if (found := self._records(p, kind))]
+        for at, order in itertools.product(range(MERGED), (records, records[::-1])):
+            record = {k: v for found in order for k, v in found[at % len(found)].items()}
+            value = record if kind == "object" else [record]
+            if self._lies(value, kind, pos, neg):
+                return (value,)
+        return None
+
+    def _records(self, p: int, kind: str) -> list[dict[str, Any]]:
+        """Return the first records predicate ``p`` holds, or that open an array it holds."""
+        if (p, kind) not in self._drawn:
+            values = (self._pool[at] for at in sorted(self._holds[p]))
+            found = values if kind == "object" else (v[0] for v in values if v and type(v) is list)
+            records = (v for v in found if isinstance(v, dict) and v)
+            self._drawn[p, kind] = list(itertools.islice(records, MERGED))
+        return self._drawn[p, kind]
 
     def _admit(self, value: Any) -> int:
         """Add a member built for a cell to the candidates, and return its place."""
@@ -352,6 +430,19 @@ class Abstraction:
                 return "inhabited"
         return "undecided" if "undecided" in answers else "empty"
 
+    def _range(self, values: Validator[Any], name: str) -> Interval | None:
+        """Return the numbers ``values`` holds, or the sizes of its values in a sized kind, or None.
+
+        None says its schema bounds more than that, or nothing of the kind.
+        """
+        if name not in SIZED:
+            return self._ranges.get(values)
+        found = self._lengths.get(values)
+        if found is None or found.kind != name:
+            return None
+        most = None if found.most is None else Fraction(found.most)
+        return Interval(integer=True, low=Fraction(found.least), high=most)
+
     def _range_form(self, q: int, name: str) -> list[Interval] | None:
         """Return the ranges whose union predicate ``q`` is within kind ``name``, or None.
 
@@ -363,15 +454,15 @@ class Abstraction:
         key = (q, name)
         if key not in self._forms:
             form: list[Interval] | None = None
-            if q in self._ranges:
-                form = [self._ranges[q]]
+            if (whole := self._range(self.predicates[q], name)) is not None:
+                form = [whole]
             elif q in self._branches:
                 kind = dict(KINDS)[name]
                 form = []
                 for b in self._branches[q]:
                     if intersection(kind, b).is_empty():
                         continue
-                    r = self._profiles.get(b)
+                    r = self._range(b, name)
                     if r is None:
                         form = None
                         break
@@ -379,8 +470,8 @@ class Abstraction:
             self._forms[key] = form
         return self._forms[key]
 
-    def _by_ranges(self, name: str, pos: set[int], neg: set[int]) -> tuple[float, ...] | None:
-        """Return a member interval arithmetic builds of a numeric cell, or none, or None.
+    def _by_ranges(self, name: str, pos: set[int], neg: set[int]) -> tuple[Any, ...] | None:
+        """Return a member interval arithmetic builds of a cell, or none, or None.
 
         The empty tuple is a proof that the cell is empty, and None no decision. Leaving a
         predicate out of a cell's meet gives a superset of the cell, so the cell is empty
@@ -390,9 +481,10 @@ class Abstraction:
         too, and must be where every predicate bearing on the kind has a range form, the superset
         then being the cell: `SoundnessError` says the arithmetic read a range wrong. A stepped
         cell too long to walk, one inside more unions than `MAX_BRANCHES` choices allow, and one
-        holding reals and no float are not decided.
+        no value was built for (`_built`) are not decided. A string, array or object cell is read
+        by the sizes its predicates leave, as a numeric one by the numbers.
         """
-        if name not in {"integer", "fraction"}:
+        if name not in SIZED | {"integer", "fraction"}:
             return None
         bearing = [q for q in pos | neg if name in self._meets.get(q, {name})]
         forms = {q: self._range_form(q, name) for q in bearing}
@@ -401,25 +493,17 @@ class Abstraction:
         outs = [r for q in neg if (f := forms.get(q)) is not None for r in f]
         if math.prod(len(f) for f in ins) > MAX_BRANCHES:
             return None
-        integer = name == "integer"
         empty = True
         try:
             for choice in itertools.product(*ins):
-                inside = list(choice)
-                if integer:
-                    if integers_empty(inside, outs):
-                        continue
-                # The fraction kind holds the infinities besides the non-integer reals.
-                elif fractions_empty(inside, outs) and special_member(inside, outs) is None:
+                found = _built(name, choice, outs)
+                if found == ():
                     continue
                 empty = False
-                found = member(inside, outs, integer=integer)
-                if found is None and not integer:
-                    found = special_member(inside, outs)
-                if found is not None and self._lies(found, name, pos, neg):
-                    return (found,)
+                if found is not None and self._lies(found[0], name, pos, neg):
+                    return found
                 if found is not None and exact:
-                    msg = f"{found!r} was built for a cell it lies outside: {sorted(pos)}"
+                    msg = f"{found[0]!r} was built for a cell it lies outside: {sorted(pos)}"
                     raise SoundnessError(msg)
         except PeriodTooLongError:
             return None
@@ -516,6 +600,10 @@ class Abstraction:
     def index(self, predicate: Validator[Any]) -> int:
         """Return the index of a registered predicate."""
         return self._ids[predicate]
+
+    def __contains__(self, predicate: Validator[Any]) -> bool:
+        """Return whether the cells were cut by ``predicate``."""
+        return predicate in self._ids
 
     def cells_of(self, predicate: Validator[Any]) -> Cells:
         """Return the cells whose union is ``predicate``."""
