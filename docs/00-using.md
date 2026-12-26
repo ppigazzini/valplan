@@ -69,6 +69,18 @@ wherever a name belongs:
 ]
 ```
 
+A test names a tool's argument, as above, or what a tool itself reports:
+
+| step | reads |
+|---|---|
+| `{"if": "c1.tier", "in": "escalate.tier", ...}` | whether the value lies in the argument's set |
+| `{"if": "c1.state", "in": ["done"], ...}` | whether it is one of the values listed |
+| `{"if": "c1.home", "not in": [null], ...}` | whether it is none of them |
+| `{"if": "c1.$", "has": "ref", ...}` | whether the result carries the key; `c1.$` is the whole result |
+
+A field the output schema does not require is read past a test that shows it, and a program that
+reads one untested is refuted.
+
 `verify` returns every check along every path with valgebra's answer: `subset` (proven),
 `not_subset` (refuted: a value of the variable lies outside the argument), `undecided`, or
 `uncovered` for a stop.

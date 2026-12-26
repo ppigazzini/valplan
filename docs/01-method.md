@@ -7,7 +7,9 @@ value it holds. A tool is read from its MCP JSON Schema alone, by valgebra-plann
 reader, whose slots and sets the planner and the verifier share. `valplan/contracts.py` reads
 each tool as slots: one per argument, one per result field the output schema requires,
 nested required fields included by their path to three levels, or one for a whole result
-that is no object. Each slot's set is its property's subschema,
+that is no object. A field a result may lack is a slot too, held only past the test that shows
+it: that the result carries the key, or that a value which may be no object is none of the values
+listed beside the object. Each slot's set is its property's subschema,
 compiled by [`valgebra_jsonschema`](https://github.com/ppigazzini/valgebra-jsonschema); an
 argument of an input schema whose root is more than plain properties, an `allOf` or a `$ref`
 beside its type, takes the set valgebra-jsonschema's `Compiler.properties` reads at its name.
@@ -100,9 +102,17 @@ The state is the variables the agent holds, each typed by its cells (`valplan/sy
   *then* branch calls the tool with `v` narrowed to the overlap, and the *else* branch
   continues with `v` narrowed to the rest. Where several arguments are only overlapped, the tests
   nest, one for each.
-- A **return** hands back a variable whose cells all lie in the goal. A value a test for an
-  argument narrows into the goal is returned only where its tool's schema lists the values that
-  tell the goal's apart: a free text that happens to be spelled as an answer is no report of one.
+- A **test of listed values** reads what a tool reported: where its schema lists the values that
+  tell the goal's apart, `if c1.state in ('done',)` returns the field, and the *else* branch goes
+  on. valgebra proves the test holds exactly where the field lies in the goal. A free text that
+  happens to be spelled as an answer is no report of one, and is never tested so, nor is a task
+  input.
+- A **key test**, `if 'ref' in c1.$`, holds the field a result may lack where it carries it, and
+  the fields that one carries. Where the schema relates two keys, as an `anyOf` requiring one or
+  the other, the absence of the first shows the second, on valgebra's proof, and a program may be
+  strong past the test. Each test is an observation that splits what is known of the result
+  (Bertoli, Cimatti, Roveri and Traverso 2006).
+- A **return** hands back a variable whose cells all lie in the goal.
 - A program is **strong** when every path reaches the goal: strong planning under the
   nondeterminism of tool outputs (Cimatti, Pistore, Roveri and Traverso 2003), with the
   outcomes partitioned by the cells rather than enumerated.
@@ -118,12 +128,15 @@ over the cells before it is returned.
 
 Where no strong program exists within the depth, the same search lets an *else* branch
 stop when its *then* branch succeeds, and each stop then gets its own search for a
-continuation within the depth its path has left: a strong one, or one whose first test
-narrows the stopped variable further. A stop therefore means "this program does not cover
-these values", not "no program can": a deeper search or a decided cell may cover them.
+continuation within the depth its path has left, strong or weak in turn. This weak search tests
+no free text for an argument: a subject line that reads `enterprise` happens to look like the
+argument, where a pattern, a range or a list says what a value is. Where it finds nothing, a last
+search tests every value for every argument, before any call that takes it. A stop therefore means
+"this program does not cover these values", not "no program can": a deeper search or a decided
+cell may cover them.
 Each stop is reported with the cells its variable is narrowed to there: every uncovered
 value when those cells lie inside a predicate that lists its values, examples and a count
-of undecided cells otherwise (`valplan.synth.gaps`).
+of undecided cells otherwise, and the keys its result was found to lack (`valplan.synth.gaps`).
 
 ## Why a program is sound
 
@@ -165,15 +178,17 @@ here, or goes.
   task's `subject` string and a customer `name` string are interchangeable to the planner.
   Distinct schemas — patterns, enums, ranges — are what make a plan mean what it should.
 - **What is not modeled.** Side effects beyond "a call happens", tool errors (an MCP
-  result with `isError`, a missing `structuredContent`), constants written into a call, and
-  a result field the output schema does not guarantee: an optional one, one inside an
-  optional object, or one past three levels. "Whatever the tools return" means whatever
-  values inside their output schemas.
+  result with `isError`, a missing `structuredContent`), constants written into a call, the items
+  of an array, and a result field past three levels. valgebra-planning's planner reads tool
+  errors, constants a task fixes, and policies and flow rules on the calls, and no study here
+  compares the two on them. "Whatever the tools return" means whatever values inside their
+  output schemas.
 - **Search bounds.** The planner searches to a depth bound (6 calls and tests per path by
   default) over the cells it could decide. Every argument of a guarded call must be held, whole or
   in part, when its first test is made, so a call only the *then* branch needs counts on the *else*
   path too, and a program within the bound can need a deeper search to be found. Of each call
-  it takes the first binding whose argument record checks, among at most 16 candidates
+  it takes the first binding whose argument record checks and that no call before it on the path
+  was made with, among at most 16 candidates
   (`MAX_BINDINGS`): a result's type does not depend on the binding, so one stands for all,
   and a library whose first 16 candidates all fail the record check can hide a program.
 - **Opaque keywords.** A slot that uses `patternProperties`, `propertyNames`,

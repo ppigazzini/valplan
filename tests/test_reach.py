@@ -101,7 +101,7 @@ class TestRelevance:
 class TestStepBound:
     A, B, C = frozenset({1}), frozenset({2}), frozenset({3, 4})
     #: One tool from a to b, and one from b to a value that only meets c.
-    TOOLS = (([A], [(B, True)]), ([B], [(frozenset({4, 5}), True)]))
+    TOOLS = (([A], [(B, True)], []), ([B], [(frozenset({4, 5}), True)], []))
 
     def test_the_fewest_calls_and_tests_are_counted(self):
         steps = Steps(self.C, self.TOOLS)
@@ -179,7 +179,7 @@ class TestReturns:
     def test_a_listed_result_past_a_test_is_returned(self):
         planner, program = self._else({"enum": ["good", "bad"]})
         assert not planner.weak
-        assert render(program).endswith("else:\n    return c1.v")
+        assert "if c1.v in ('good',):\n    return c1.v\n" in render(program)
 
     def test_a_task_input_past_a_test_is_not_returned(self):
         fix = _tool("fix", {"v": {"const": "bad"}}, {"id": {"const": "good"}})

@@ -26,9 +26,10 @@ uv run --no-sync ty check                   # types
 uv run --no-sync pytest                     # the suite
 uv run --no-sync python tools/check_markdown.py
 uv run --no-sync python tools/case.py examples/helpdesk --check docs/studies/helpdesk.json
-uv run --no-sync python tools/bench.py --check docs/studies/bench.json   # half a minute with --jobs 6
+uv run --no-sync python tools/bench.py --check docs/studies/bench.json   # 26 s with --jobs 6
 uv run --no-sync python tools/census.py --check docs/studies/census.json
-uv run --no-sync python tools/planners.py --check docs/studies/planners.json   # 42 s with --jobs 6
+uv run --no-sync python tools/planners.py --check docs/studies/planners.json   # 28 s with --jobs 4
+uv run --no-sync python tools/random_libraries.py --check docs/studies/random.json   # 25 s with --jobs 6
 uv run --no-sync python tools/rules.py --check docs/studies/rules.json
 ```
 

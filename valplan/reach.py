@@ -58,7 +58,7 @@ def relevant(tools: Sequence[Tool], task: Task) -> tuple[Tool, ...]:
 
 
 def _feeding(tools: Sequence[Tool], task: Task) -> tuple[Tool, ...]:
-    """Return the tools with a result meeting the goal, or an argument of a tool that has one."""
+    """Return the tools with a field meeting the goal, or an argument of a tool that has one."""
     found: set[str] = set()
     asked: set[Validator[Any]] = set()
     wanted = {task.goal}
@@ -66,7 +66,7 @@ def _feeding(tools: Sequence[Tool], task: Task) -> tuple[Tool, ...]:
         fresh = [
             t
             for t in tools
-            if t.name not in found and any(meets(r.schema, w) for r in t.results for w in wanted)
+            if t.name not in found and any(meets(r.schema, w) for r in t.outcomes for w in wanted)
         ]
         found |= {t.name for t in fresh}
         asked |= wanted
@@ -88,7 +88,7 @@ def _callable(tools: Sequence[Tool], task: Task) -> tuple[Tool, ...]:
             return tuple(t for t in tools if t.name in found)
         found |= {t.name for t in fresh}
         asked |= held
-        held = {r.schema for t in fresh for r in t.results} - asked
+        held = {r.schema for t in fresh for r in t.outcomes} - asked
 
 
 #: What a path holds, one bit for each set a program may need a value in: the sets some value
@@ -106,25 +106,31 @@ class Steps:
     """The fewest calls and tests to a return, from the values a state holds."""
 
     def __init__(
-        self, goal: Cells, tools: Iterable[tuple[Sequence[Cells], Sequence[Value]]]
+        self,
+        goal: Cells,
+        tools: Iterable[tuple[Sequence[Cells], Sequence[Value], Sequence[Value]]],
     ) -> None:
+        """Read each tool: the cells it takes, the values it returns, and those a test may show."""
         tools = list(tools)
         self._goal = goal
-        needs = dict.fromkeys(cells for wanted, _ in tools for cells in wanted)
+        needs = dict.fromkeys(cells for wanted, *_ in tools for cells in wanted)
         self._bits = {cells: _GOAL << at for at, cells in enumerate(needs, start=1)}
         self._values: dict[Value, Held] = {}
         self._least: dict[Held, float] = {}
         #: Each tool's arguments and results as bits, each pair once.
         self._moves = list(
             dict.fromkeys(
-                (sum({self._bits[cells] for cells in wanted}), self._held(given))
-                for wanted, given in tools
+                (sum({self._bits[cells] for cells in wanted}), self._held(given, may))
+                for wanted, given, may in tools
             )
         )
 
-    def least(self, values: Iterable[Value]) -> float:
-        """Return the fewest steps from ``values`` to a return, or `NEVER`."""
-        held = self._held(values)
+    def least(self, values: Iterable[Value], may: Iterable[Value] = ()) -> float:
+        """Return the fewest steps from ``values`` to a return, or `NEVER`.
+
+        ``may`` are those a test of a result held may yet show, one step away or more.
+        """
+        held = self._held(values, may)
         if held not in self._least:
             at, steps = held, 0
             while not at[0] & _GOAL:
@@ -136,14 +142,20 @@ class Steps:
             self._least[held] = steps
         return self._least[held]
 
-    def _held(self, values: Iterable[Value]) -> Held:
+    def _held(self, values: Iterable[Value], may: Iterable[Value] = ()) -> Held:
         inside = near = 0
         for value in values:
-            if value not in self._values:
-                self._values[value] = self._value(*value)
-            now, later = self._values[value]
+            now, later = self._read(value)
             inside, near = inside | now, near | later
+        for value in may:
+            now, later = self._read(value)
+            near |= now | later
         return inside, near
+
+    def _read(self, value: Value) -> Held:
+        if value not in self._values:
+            self._values[value] = self._value(*value)
+        return self._values[value]
 
     def _value(self, cells: Cells, told: bool) -> Held:  # noqa: FBT001
         """Return the bits of the sets a value lies inside, and of those it only meets."""

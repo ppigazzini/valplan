@@ -34,6 +34,7 @@ jobs:
       - run: uv run --no-sync python tools/bench.py --check docs/studies/bench.json
       - run: uv run --no-sync python tools/census.py --check docs/studies/census.json
       - run: uv run --no-sync python tools/planners.py --check docs/studies/planners.json
+      - run: uv run --no-sync python tools/random_libraries.py --check docs/studies/random.json
       - run: uv run --no-sync python tools/rules.py --check docs/studies/rules.json
 
   zizmor:

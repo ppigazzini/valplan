@@ -2,9 +2,10 @@
 
 A program is what the planner emits and what the verifier and the runner read. A call
 binds each argument to a variable already held; its guaranteed result fields become
-variables named ``<label>.<field>``. A test asks whether a variable lies in a named set
--- a tool argument's schema or the goal -- and both branches continue with the variable
-narrowed. Every path ends in a return.
+variables named ``<label>.<field>``, and ``<label>.$`` names the whole result. A test asks
+whether a variable lies in a named set -- a tool argument's schema or the goal -- or is one of
+the values it lists, or carries a key, and both branches continue with what the answer tells.
+Every path ends in a return.
 """
 
 import json
@@ -23,18 +24,44 @@ class Call:
 
 
 @dataclass(frozen=True, slots=True)
+class Among:
+    """The ``values`` listed, as a JSON Schema ``enum`` reads them, or with ``outside`` the rest."""
+
+    values: tuple[Any, ...]
+    outside: bool = False
+
+    def __str__(self) -> str:
+        """Return the test as a program writes it: ``in ('pro',)`` or ``not in (None,)``."""
+        listed = "".join(f"{v!r}, " for v in self.values)
+        listed = listed.removesuffix(" ") if len(self.values) == 1 else listed.removesuffix(", ")
+        return f"{'not in' if self.outside else 'in'} ({listed})"
+
+
+@dataclass(frozen=True, slots=True)
+class Has:
+    """The objects carrying ``key``."""
+
+    key: str
+
+
+#: What a test reads its variable against: ``"<tool>.<arg>"`` for an argument's schema or
+#: ``"goal"``, the values a tool's schema lists, or a key its result may lack.
+type Against = str | Among | Has
+
+
+@dataclass(frozen=True, slots=True)
 class Test:
     """Branch on whether ``var`` lies in the set ``against`` names.
 
-    ``against`` is ``"<tool>.<arg>"`` for an argument's schema, or ``"goal"``, which the runner
-    reads and the verifier refuses: valgebra-planning's language tests no value against the goal.
+    The runner reads a test against ``"goal"`` and the verifier refuses it: valgebra-planning's
+    language tests no value against the goal.
     """
 
     #: Not a test case, whatever pytest's name-based collection assumes.
     __test__ = False
 
     var: str
-    against: str
+    against: Against
     then: Program
     other: Program
 
@@ -69,14 +96,22 @@ def to_json(program: Program) -> list[dict[str, Any]]:
             case Call(label, tool, args):
                 out.append({"call": tool, "as": label, "args": dict(args)})
             case Test(var, against, then, other):
-                out.append(
-                    {"if": var, "in": against, "then": to_json(then), "else": to_json(other)}
-                )
+                sides = {"then": to_json(then), "else": to_json(other)}
+                out.append({"if": var, **_asked(against), **sides})
             case Return(var):
                 out.append({"return": var})
             case Stop(var):
                 out.append({"stop": var})
     return out
+
+
+def _asked(against: Against) -> dict[str, Any]:
+    match against:
+        case Among(values, outside):
+            return {"not in" if outside else "in": list(values)}
+        case Has(key):
+            return {"has": key}
+    return {"in": against}
 
 
 class ShapeError(ValueError):
@@ -129,7 +164,7 @@ def _check_names(step: object, i: int) -> None:
             pairs = all(isinstance(pair, tuple) and len(pair) == 2 for pair in args)  # noqa: PLR2004
             ok = pairs and all(isinstance(n, str) for n in names)
         case Test(var, against, then, other):
-            ok = isinstance(var, str) and isinstance(against, str)
+            ok = isinstance(var, str) and _names_a_set(against)
             ok = ok and isinstance(then, tuple) and isinstance(other, tuple)
         case Return(var) | Stop(var):
             ok = isinstance(var, str)
@@ -140,25 +175,50 @@ def _check_names(step: object, i: int) -> None:
         raise ShapeError(msg)
 
 
+def _names_a_set(against: object) -> bool:
+    match against:
+        case Among(values, outside):
+            return isinstance(values, tuple) and bool(values) and isinstance(outside, bool)
+        case Has(key):
+            return isinstance(key, str)
+    return isinstance(against, str)
+
+
 def from_json(steps: list[dict[str, Any]]) -> Program:
     """Read a program serialized by `to_json`, or written by hand or by a model.
 
     The structure is checked (`check_shape`); the types are the verifier's to check. A step
-    that is not one of the four JSON shapes, or holds anything but a string where a name
-    belongs, raises `ShapeError`.
+    that is not one of the JSON shapes, or holds anything but a string where a name belongs,
+    raises `ShapeError`.
     """
     program = _read(steps)
     check_shape(program)
     return program
 
 
-#: The keys each step shape carries, by the key that names the shape.
+#: The keys each step shape carries, by the key that names the shape. A test carries one more, of
+#: `_ASKED`: what it reads its variable against.
 _KEYS = {
     "call": {"call", "as", "args"},
-    "if": {"if", "in", "then", "else"},
+    "if": {"if", "then", "else"},
     "return": {"return"},
     "stop": {"stop"},
 }
+_ASKED = ("in", "not in", "has")
+
+
+def _asks(step: dict[str, Any]) -> Against | None:
+    """Return what a test's step reads its variable against, or None where it names no one set."""
+    asked = [key for key in _ASKED if key in step]
+    if len(asked) != 1:
+        return None
+    (key,) = asked
+    against = step[key]
+    if isinstance(against, list):
+        return Among(tuple(against), outside=key == "not in") if key != "has" and against else None
+    if not isinstance(against, str) or key == "not in":
+        return None
+    return Has(against) if key == "has" else against
 
 
 def _read(steps: object, depth: int = 0) -> Program:
@@ -171,7 +231,9 @@ def _read(steps: object, depth: int = 0) -> Program:
     out: list[Step] = []
     for step in steps:
         shape = next((k for k in _KEYS if isinstance(step, dict) and k in step), None)
-        if shape is None or set(step) != _KEYS[shape]:
+        against = _asks(step) if shape == "if" else None
+        held = set(step) - set(_ASKED) if against is not None else set(step)
+        if shape is None or held != _KEYS[shape] or (shape == "if" and against is None):
             msg = f"unknown step {json.dumps(step)}"
             raise ShapeError(msg)
         if shape == "call":
@@ -179,9 +241,9 @@ def _read(steps: object, depth: int = 0) -> Program:
                 msg = f"the arguments of {json.dumps(step)} are no object"
                 raise ShapeError(msg)
             out.append(Call(step["as"], step["call"], tuple(step["args"].items())))
-        elif shape == "if":
+        elif against is not None:
             then, other = _read(step["then"], depth + 1), _read(step["else"], depth + 1)
-            out.append(Test(step["if"], step["in"], then, other))
+            out.append(Test(step["if"], against, then, other))
         elif shape == "return":
             out.append(Return(step["return"]))
         else:
@@ -202,7 +264,7 @@ def _lines(program: Program, indent: int) -> Iterator[str]:
                 bound = ", ".join(f"{a}={v}" for a, v in args)
                 yield f"{pad}{label} = {tool}({bound})"
             case Test(var, against, then, other):
-                yield f"{pad}if {var} in {against}:"
+                yield f"{pad}if {_condition(var, against)}:"
                 yield from _lines(then, indent + 1)
                 yield f"{pad}else:"
                 yield from _lines(other, indent + 1)
@@ -210,6 +272,15 @@ def _lines(program: Program, indent: int) -> Iterator[str]:
                 yield f"{pad}return {var}"
             case Stop(var):
                 yield f"{pad}stop  # {var} is not covered by this program"
+
+
+def _condition(var: str, against: Against) -> str:
+    match against:
+        case Among():
+            return f"{var} {against}"
+        case Has(key):
+            return f"{key!r} in {var}"
+    return f"{var} in {against}"
 
 
 def calls(program: Program) -> int:

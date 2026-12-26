@@ -75,7 +75,7 @@
    "tests": 1,
    "checks": 9,
    "proven": 9,
-   "expanded": 10
+   "expanded": 9
   },
   {
    "family": "strings",
@@ -90,7 +90,7 @@
    "tests": 1,
    "checks": 9,
    "proven": 9,
-   "expanded": 9
+   "expanded": 8
   },
   {
    "family": "strings",
@@ -105,7 +105,7 @@
    "tests": 1,
    "checks": 9,
    "proven": 9,
-   "expanded": 10
+   "expanded": 9
   },
   {
    "family": "strings",

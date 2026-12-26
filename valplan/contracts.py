@@ -13,14 +13,16 @@ its task reader holds (`valplan/_planning.py`), so the planner here and valgebra
 verifier read one contract and one task alike.
 
 A result field is guaranteed only when the output schema requires it, and every object
-on its path too. An optional field may be absent, and binding it would be a call the
-contract does not license.
+on its path too. One a result may lack is held only past the test that shows it, an `Opening`:
+a test of its key, or, below a value that may be no object, of the values listed beside the
+object.
 
 The per-slot schema is the property's own subschema. A constraint the whole object
 carries (``allOf``, ``if``/``then``, ``dependentRequired``) is not lost: the verifier
 checks the assembled argument object against the whole compiled input schema as well.
 """
 
+import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -38,6 +40,7 @@ from valgebra_jsonschema import (
 
 from valplan import _planning as planning
 from valplan._valgebra import Validator
+from valplan.program import Among, Has
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,6 +56,48 @@ class Slot:
     #: For a result, the keys from the tool's result to this slot's value; ``()`` is the
     #: whole result, and None the one key ``name``.
     path: tuple[str, ...] | None = field(compare=False, repr=False, default=None)
+    #: The slot as valgebra-planning's contract reader reads it.
+    read: planning.Slot | None = field(compare=False, repr=False, default=None)
+
+    @property
+    def listed(self) -> tuple[Any, ...]:
+        """Return the values the schema lists, alone or beside a set, that a program can write.
+
+        JSON writes no number past the float range, which `json.loads` reads as an infinity.
+        """
+        found = () if self.read is None else self.read.alternatives()[0]
+        return tuple(v for v in found if not _infinite(v))
+
+
+def _infinite(value: object) -> bool:
+    try:
+        json.dumps(value, allow_nan=False)
+    except ValueError:
+        return True
+    return False
+
+
+@dataclass(frozen=True, slots=True)
+class Opening:
+    """A test of a value in a tool's result, and the fields the side it holds on shows.
+
+    A key test shows the key's field, and each field below it every value of it carries. A test
+    that a value is none of those listed beside an object shows the value an object, and each
+    field every such object carries.
+    """
+
+    #: The value tested, by its name among the results: ``$`` is the whole result.
+    record: str
+    against: Has | Among
+    fields: tuple[Slot, ...]
+    #: The places among the tool's openings of the tests that show the value tested, if any.
+    after: tuple[int, ...]
+    read: planning.Opening = field(compare=False, repr=False)
+
+    @property
+    def test(self) -> tuple[tuple[str, ...], tuple[Any, ...]]:
+        """Return the test as valgebra-planning's contract is asked of one."""
+        return self.read.path, self.read.members
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,6 +123,41 @@ class Tool:
     output: Validator[Any] = field(default=JSON, compare=False, repr=False)
     #: The tool as valgebra-planning's contract reader reads it, which its verifier reads.
     contract: planning.Contract | None = field(default=None, compare=False, repr=False)
+    #: The tests that show the fields a result may lack, each after those that show its value.
+    openings: tuple[Opening, ...] = ()
+
+    @property
+    def outcomes(self) -> tuple[Slot, ...]:
+        """Return every field a result may hold: those it guarantees, and those a test shows."""
+        return (*self.results, *(s for o in self.openings for s in o.fields))
+
+    def passes(self, passed: Sequence[Opening], failed: Sequence[Opening]) -> bool:
+        """Return whether a result may pass each test of ``passed`` and fail each of ``failed``.
+
+        A branch valgebra proves no result takes runs on none, and a program strong there is
+        strong of nothing.
+        """
+        if self.contract is None:
+            return True
+        return self.contract.carries(tuple(o.test for o in passed), tuple(o.test for o in failed))
+
+    def lacking(self, failed: Sequence[Opening]) -> tuple[int, ...]:
+        """Return the places of the key tests a result lacking the keys of ``failed`` passes.
+
+        A schema may relate two keys, as an ``anyOf`` requiring one or the other does, and then
+        the absence of one shows the other. ``failed`` are key tests of one value.
+        """
+        record = failed[0].record
+        others = {
+            at: o.read.opened[0]
+            for at, o in enumerate(self.openings)
+            if o.record == record and isinstance(o.against, Has) and o not in failed
+        }
+        if self.contract is None or not others:
+            return ()
+        keys = [o.against.key for o in failed if isinstance(o.against, Has)]
+        shown = self.contract.absence(failed[0].read.record, keys, list(others.values()))
+        return tuple(at for at, head in others.items() if head in shown)
 
     def arg(self, name: str) -> Slot:
         """Return the argument slot called ``name``."""
@@ -166,11 +246,7 @@ def tool(spec: Mapping[str, Any]) -> Tool:
     # the record a whole object result is would be one more predicate to cut by, whose meets
     # with the fields' complements cost the search and name no value a field does not.
     whole = out is not None and _object(out, out) is None
-    fields = tuple(
-        Slot(".".join(s.path) or "$", s.values, s.schema, root=s.root, path=s.path)
-        for s in contract.results
-        if s.path or whole
-    )
+    fields = tuple(_field(s) for s in contract.results if s.path or whole)
     names = [s.name for s in fields]
     if len(set(names)) != len(names):
         # A program names a field by its path, so two paths read alike name neither.
@@ -187,7 +263,44 @@ def tool(spec: Mapping[str, Any]) -> Tool:
         plain=contract.plain,
         output=JSON if contract.returns is None else contract.returns,
         contract=contract,
+        openings=_openings(contract, set(names)),
     )
+
+
+def _named(path: tuple[str, ...]) -> str:
+    """Return the name of a result's value at ``path``."""
+    return ".".join(path) or "$"
+
+
+def _field(slot: planning.Slot) -> Slot:
+    name = _named(slot.path)
+    return Slot(name, slot.values, slot.schema, root=slot.root, path=slot.path, read=slot)
+
+
+def _openings(contract: planning.Contract, names: set[str]) -> tuple[Opening, ...]:
+    """Return the tests that show the fields ``contract``'s result may lack.
+
+    valgebra-planning's reader gives them, each after those that show the value it tests. One
+    whose field valgebra proves admits no value shows none, and one whose field reads as another
+    of ``names`` would name two values alike: neither is kept, nor is a test past one of them.
+    """
+    kept: list[Opening] = []
+    left: list[tuple[str, ...]] = []
+    for one in contract.optional():
+        path = one.path
+        fields = tuple(map(_field, one.opened))
+        known = names | {s.name for o in kept for s in o.fields}
+        if (
+            any(path[: len(gone)] == gone for gone in left)
+            or any(s.schema.is_empty() for s in fields)
+            or any(s.name in known for s in fields)
+        ):
+            left.append(path)
+            continue
+        after = tuple(at for at, o in enumerate(kept) if path[: len(o.read.path)] == o.read.path)
+        against = Among(one.members, outside=True) if one.members else Has(path[-1])
+        kept.append(Opening(_named(one.record.path), against, fields, after, one))
+    return tuple(kept)
 
 
 def tools(listing: Mapping[str, Any]) -> tuple[Tool, ...]:

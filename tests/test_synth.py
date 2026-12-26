@@ -33,12 +33,12 @@ class TestHelpdesk:
         assert not planner.weak
         assert stops(program) == 0
         text = render(program)
+        assert "if c2.status in ('void',):\n    return c2.status" in text
         assert "if c2.status in refund_invoice.invoice_status:" in text
-        assert "if c2.status in void_invoice.invoice_status:" in text
-        assert text.endswith("return c2.status")
+        assert text.endswith("return c3.credit_note_id")
 
     @pytest.mark.parametrize(
-        ("name", "uncovered"), [("escalate", "c1.tier"), ("vat-for-customer", "c1.country")]
+        ("name", "uncovered"), [("escalate", "c2.plan"), ("vat-for-customer", "c1.country")]
     )
     def test_a_task_no_program_covers_gets_a_weak_one_naming_the_gap(
         self, library, tasks, name, uncovered
@@ -94,7 +94,13 @@ class TestExecution:
             "tier": "free",
             "country": "IT",
         }
-        with pytest.raises(ContractError, match=r"no contract covers c1\.tier"):
+        impls["get_subscription"] = lambda _a: {
+            "subscription_id": "sub_abcdefgh",
+            "plan": "free",
+            "status": "active",
+            "seats": 1,
+        }
+        with pytest.raises(ContractError, match=r"no contract covers c2\.plan"):
             run(library, task, program, {"email": "ada@example.org", "subject": "help"}, impls)
 
     def test_a_tool_that_breaks_its_own_contract_is_named_at_the_call(
@@ -132,7 +138,7 @@ class TestSyntheticLibraries:
 def test_a_gap_lists_every_uncovered_value_when_the_cells_are_enumerated(library, tasks):
     planner, program = _plan(library, tasks["escalate"], weak=True)
     (gap,) = gaps(planner, program)
-    assert gap.var == "c1.tier"
+    assert gap.var == "c2.plan"
     assert gap.complete
     assert sorted(gap.values) == ["free", "pro"]
 
@@ -289,7 +295,7 @@ def test_the_recheck_refuses_a_binding_outside_its_argument(library, tasks):
     planner = Planner(library, tasks["ticket"], witnesses(library, tasks["ticket"]))
     program = (Call("c1", "find_customer", (("email", "subject"),)), Return("c1.customer_id"))
     with pytest.raises(SoundnessError, match=r"find_customer\.email bound to subject outside it"):
-        planner._recheck(program, {v.name: v.cells for v in planner.initial()})
+        planner._recheck(program, planner.start)
 
 
 class TestRunnerContracts:

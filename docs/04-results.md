@@ -16,18 +16,20 @@ uv run python tools/case.py examples/helpdesk --check docs/studies/helpdesk.json
 
 | task | cells (inhabited / undecided) | program | calls | tests | stops | proven |
 |---|---|---|---:|---:|---:|---|
-| ticket | 36 (36 / 0) | strong | 2 | 0 | 0 | 4 of 4 |
-| settle-latest-invoice | 22 (22 / 0) | strong | 3 | 2 | 0 | 10 of 10 |
-| escalate | 36 (36 / 0) | weak | 3 | 1 | 1 | 6 of 7 |
-| vat-for-customer | 19 (19 / 0) | weak | 2 | 1 | 1 | 3 of 4 |
+| ticket | 37 (37 / 0) | strong | 2 | 0 | 0 | 4 of 4 |
+| settle-latest-invoice | 23 (23 / 0) | strong | 3 | 2 | 0 | 10 of 10 |
+| escalate | 37 (37 / 0) | weak | 4 | 2 | 1 | 12 of 13 |
+| vat-for-customer | 20 (20 / 0) | weak | 2 | 1 | 1 | 3 of 4 |
 
-- The predicates number 10 to 26 per task, so the minterms number up to 2^26; the cells
-  number 19 to 36, every one proven inhabited by a member. Only the tools a program for the task
+- The predicates number 11 to 27 per task, so the minterms number up to 2^27; the cells
+  number 20 to 37, every one proven inhabited by a member. Only the tools a program for the task
   can call to some end are cut, and only the values one can read.
 - Both strong programs verify in full under valgebra-planning's verifier. Each weak program's
-  one unproven check is its stop. `escalate` stops on `c1.tier in {'pro', 'free'}`, the
-  complete list, since `tier` is an enum; `vat-for-customer` stops on countries outside
-  the six `vat_rate` lists, shown by example, since a country is a pattern.
+  one unproven check is its stop. `escalate` takes the customer's tier and, where no tier
+  listed is escalated, the plan of the subscription, which lists the same words: it stops on
+  `c2.plan in {'pro', 'free'}`, the complete list, since `plan` is an enum. `vat-for-customer`
+  stops on countries outside the six `vat_rate` lists, shown by example, since a country is a
+  pattern.
 - The hand-written chain in `examples/helpdesk/naive-escalate.json`, which escalates every
   customer, is refuted at one binding, `c1.tier <= escalate.tier`, `not_subset` with the value
   `'free'`. `escalate`'s input constrains each argument alone, so its argument record holds
@@ -51,8 +53,8 @@ program tests it; the other tools are distractors over random entities.
 | tools | predicates | cells | undecided | found | proven | expanded (3 seeds) |
 |---:|---:|---:|---:|---|---|---|
 | 8 | 10 to 13 | 15 to 17 | 0 | 3 of 3 | every check | 8, 8, 9 |
-| 16 | 15 | 17 to 18 | 0 | 3 of 3 | every check | 8, 9, 10 |
-| 32 | 13 to 19 | 17 to 21 | 0 | 3 of 3 | every check | 10, 10, 12 |
+| 16 | 15 | 17 to 18 | 0 | 3 of 3 | every check | 8, 8, 9 |
+| 32 | 13 to 19 | 17 to 21 | 0 | 3 of 3 | every check | 9, 10, 12 |
 | 64 | 28 to 31 | 30 to 33 | 0 | 3 of 3 | every check | 6, 10, 11 |
 | 128 | 46 to 52 | 48 to 54 | 0 | 3 of 3 | every check | 9, 10, 10 |
 | 256 | 79 to 87 | 81 to 89 | 0 | 3 of 3 | every check | 9, 10, 11 |
@@ -125,8 +127,8 @@ verifier judges every program either finds. Every link of every program found is
 
 | tasks | valplan | valgebra-planning | cells, valplan | cells, valgebra-planning | states expanded, valplan | states expanded, valgebra-planning |
 |---|---|---|---|---|---|---|
-| helpdesk, 4 | 2 strong, 2 weak | 2 strong, 2 weak | 19 to 36 | 20 to 38 | 2 to 214 | 3 to 692 |
-| parcels, the 4 with no rule | 2 strong, 2 weak | 2 strong, 2 weak | 11 to 18 | 11 to 18 | 2 to 30 | 3 to 30 |
+| helpdesk, 4 | 2 strong, 2 weak | 2 strong, 2 weak | 20 to 37 | 20 to 38 | 2 to 182 | 3 to 692 |
+| parcels, the 4 with no rule | 2 strong, 2 weak | 2 strong, 2 weak | 11 to 18 | 11 to 18 | 2 to 23 | 3 to 30 |
 | valplan's strings, 8 to 128 tools, 9 | 9 strong | 9 strong | 15 to 54 | 15 to 54 | 8 to 12 | 16 to 26 |
 | valplan's numbers, 8 to 128 tools, 9 | 9 strong | 9 strong | 24 to 507 | 24 to 507 | 5 to 21 | 9 to 46 |
 | valgebra-planning's chain, 8 to 128 tools, 9 | 9 strong | 9 strong | 12 | 12 | 4 | 10 |
@@ -134,10 +136,9 @@ verifier judges every program either finds. Every link of every program found is
 - **valplan's program is no weaker on any of the 35 tasks**: strong on the same 31, weak on the
   same 4, and with no more stops on each. On `escalate` it stops once where valgebra-planning
   stops three times. `tests/test_reach.py` holds each row of the study to it.
-- **It cuts no more cells and expands no more states**: fewer cells on the helpdesk's 4 tasks and
-  as many on the other 31, fewer states on 33 tasks and as many on 2. Both planners drop first
-  every tool the goal cannot be reached through, so the cut of the chain family stays at 12 cells
-  at every size.
+- **It expands fewer states on every task and cuts no more cells**: fewer cells on two of the
+  helpdesk's tasks and as many on the other 33. Both planners drop first every tool the goal
+  cannot be reached through, so the cut of the chain family stays at 12 cells at every size.
 - **Each family was written by one planner's author**, so a comparison holds on these sets
   alone. A failure to find a strong program is the search's under the bounds and certifies
   nothing; a found program is proven link by link.
@@ -147,6 +148,38 @@ valgebra-planning's 43 predicates give 94 cells, none undecided, as the census r
 valplan's 27 give 78 cells, none undecided. valplan cuts no argument a call may leave out and no
 result that meets neither the goal nor an argument, so the two cut different predicates and the
 counts are each cut's, not a measure of one rule.
+
+## Random libraries
+
+```bash
+uv run --no-sync python tools/random_libraries.py --check docs/studies/random.json
+```
+
+700 random libraries of 3 to 8 tools in each of three families, both planners at depth 5. In
+`required` a tool's result carries every field, in `optional` it may lack some, and in `related`
+it may also hold a record or `null`, or relate two keys by an `anyOf` or a `oneOf`. *Stronger* and
+*weaker* count the libraries whose program is of a better or a worse kind than
+valgebra-planning's, strong before weak before none. Each program found then runs 200 times on
+simulated tools, which answer a call with a value drawn from the output schema, the same for both
+programs, and the last columns count the runs that reach the goal.
+
+| family | libraries | no program | same kind | stronger | weaker | reaches the goal more often | as often | less often | runs reaching it, valplan | runs reaching it, valgebra-planning | runs |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| required | 700 | 371 | 311 | 18 | 0 | 63 | 257 | 9 | 41456 | 39446 | 65800 |
+| optional | 700 | 434 | 249 | 17 | 0 | 56 | 208 | 2 | 30521 | 28614 | 53200 |
+| related | 700 | 416 | 262 | 22 | 0 | 63 | 214 | 7 | 30934 | 29070 | 56800 |
+
+- **No library gets a weaker program from valplan**, and 57 of the 879 either planner finds a
+  program for get a stronger one: a weak program where valgebra-planning finds none on
+  56, a strong one where it finds a weak one on 1. Every link of
+  every program is proven, and no run breaks a contract.
+- **valplan's programs reach the goal in more runs**, 102911 to 97130 of 175800.
+  A weak program goes on past a stop wherever a test of a value a tool reported leads further.
+- **On 18 libraries they reach it less often.** Where several weak programs are as short,
+  each planner takes the first it finds, and none covers what the others do. The kind of a program
+  is compared, not which of two weak ones a tool's answers favor.
+- **The answers are drawn, not observed**: a share of runs measures what the schemas admit, and says
+  nothing of how often a real tool gives each value.
 
 ## Cell rules on one cut
 

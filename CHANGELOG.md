@@ -132,6 +132,10 @@ What changes between the versions Zenodo archives, for a reader holding a versio
   tasks it finds a program for every one, the parcels' "return a parcel" too, with no more stops,
   cells or states than valgebra-planning's planner on any. A study's `expanded` counts the states
   whose calls and tests are tried, as valgebra-planning counts them.
+- A program may test a field on the values its tool's schema lists, `if c1.state in ('done',)`, and
+  a result on a key it may lack, `if 'ref' in c1.$`, and reads an optional field past that test.
+  In JSON the two are `"in": [...]` or `"not in": [...]`, and `"has": "ref"`. On the 2100 libraries
+  of the random study no program is of a weaker kind than valgebra-planning's.
 
 ### Removed
 

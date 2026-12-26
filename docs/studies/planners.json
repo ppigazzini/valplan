@@ -10,7 +10,7 @@
       "links": 4,
       "proven": 4,
       "undecided links": 0,
-      "cells": 36,
+      "cells": 37,
       "undecided cells": 0,
       "expanded": 2
     },
@@ -36,9 +36,9 @@
       "links": 10,
       "proven": 10,
       "undecided links": 0,
-      "cells": 22,
+      "cells": 23,
       "undecided cells": 0,
-      "expanded": 18
+      "expanded": 15
     },
     {
       "library": "helpdesk",
@@ -59,12 +59,12 @@
       "planner": "valplan",
       "program": "weak",
       "stops": 1,
-      "links": 6,
-      "proven": 6,
+      "links": 12,
+      "proven": 12,
       "undecided links": 0,
-      "cells": 36,
+      "cells": 37,
       "undecided cells": 0,
-      "expanded": 214
+      "expanded": 182
     },
     {
       "library": "helpdesk",
@@ -88,9 +88,9 @@
       "links": 3,
       "proven": 3,
       "undecided links": 0,
-      "cells": 19,
+      "cells": 20,
       "undecided cells": 0,
-      "expanded": 32
+      "expanded": 35
     },
     {
       "library": "helpdesk",
@@ -116,7 +116,7 @@
       "undecided links": 0,
       "cells": 14,
       "undecided cells": 0,
-      "expanded": 30
+      "expanded": 23
     },
     {
       "library": "parcels",
@@ -142,7 +142,7 @@
       "undecided links": 0,
       "cells": 18,
       "undecided cells": 0,
-      "expanded": 17
+      "expanded": 16
     },
     {
       "library": "parcels",
@@ -168,7 +168,7 @@
       "undecided links": 0,
       "cells": 11,
       "undecided cells": 0,
-      "expanded": 18
+      "expanded": 10
     },
     {
       "library": "parcels",
@@ -454,7 +454,7 @@
       "undecided links": 0,
       "cells": 21,
       "undecided cells": 0,
-      "expanded": 10
+      "expanded": 9
     },
     {
       "library": "valplan strings 32/0",

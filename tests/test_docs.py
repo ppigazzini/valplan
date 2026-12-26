@@ -114,3 +114,32 @@ def test_the_program_verified_from_elsewhere_proves_every_check_but_its_stop():
     escalate = task(next(s for s in specs if s["name"] == "escalate"))
     checks = verify(lib, escalate, from_json(json.loads(block)))
     assert [c.relation for c in checks if not c.holds] == ["uncovered"]
+
+
+class TestRandomLibraries:
+    ROWS = _study("random.json")["rows"]
+
+    def _total(self, *counts):
+        return sum(row[count] for row in self.ROWS for count in counts)
+
+    def test_the_results_page_carries_every_familys_row(self):
+        page = _page("docs/04-results.md")
+        for row in self.ROWS:
+            reached = [
+                row[f"runs reaching the goal, {who}"] for who in ("valplan", "valgebra-planning")
+            ]
+            often = [row[f"reaches the goal {how} often"] for how in ("more", "as", "less")]
+            assert f"| {row['family']} | {row['libraries']} | {row['none / none']} |" in page
+            assert f"| {' | '.join(map(str, [*often, *reached, row['runs']]))} |" in page
+
+    def test_the_totals_quoted_are_the_studys(self):
+        stronger = self._total("weak / none", "strong / none", "strong / weak")
+        found = self._total("libraries") - self._total("none / none")
+        ours = self._total("runs reaching the goal, valplan")
+        theirs = self._total("runs reaching the goal, valgebra-planning")
+        page, readme = _page("docs/04-results.md"), _page("README.md")
+        assert f"{stronger} of the {found} either planner finds" in page
+        assert f"{ours} to {theirs} of {self._total('runs')}" in page
+        assert f"On {self._total('reaches the goal less often')} libraries" in page
+        assert f"{self._total('libraries')} random libraries" in readme
+        assert f"{ours} runs to {theirs} of {self._total('runs')}" in readme
