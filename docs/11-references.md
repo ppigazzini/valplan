@@ -12,6 +12,9 @@
   refinement. CAV 2000.
 - A. Cimatti, M. Pistore, M. Roveri, P. Traverso. Weak, strong, and strong cyclic planning
   via symbolic model checking. Artificial Intelligence 147(1-2), 2003.
+- B. Bonet, H. Geffner. Planning as heuristic search. Artificial Intelligence 129(1-2), 2001.
+- R. E. Korf. Depth-first iterative-deepening: an optimal admissible tree search. Artificial
+  Intelligence 27(1), 1985.
 
 ## JSON Schema
 

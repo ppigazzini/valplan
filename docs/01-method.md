@@ -18,7 +18,15 @@ holds, and the verifier reads that reading.
 
 ## The abstraction
 
-Every slot schema, task input and goal is a predicate on JSON values. Their minterms —
+The tools a program for the task can call to some end are read off first (`valplan/reach.py`): a
+tool counts where each argument it requires meets a value the agent may hold, and one of its
+results meets the goal or an argument of a tool that counts. That is the reachability pruning of
+component-based synthesis (Feng, Martins, Wang, Dillig and Reps 2017). Of those tools only the
+slots a program may read are cut: the required arguments, and the results and inputs that meet one
+of them or the goal. A pair of sets valgebra does not prove disjoint counts as meeting, so no
+program is lost.
+
+The schema of each of those slots, and the goal, is a predicate on JSON values. Their minterms —
 each predicate taken positively or negatively — partition the JSON values into cells, and
 each predicate is exactly a union of cells (`valplan/abstraction.py`). Inclusion between
 the cells of two predicates implies inclusion between the predicates; the converse fails
@@ -90,13 +98,20 @@ The state is the variables the agent holds, each typed by its cells (`valplan/sy
   it. A call adds the guaranteed result fields as variables.
 - A **guarded call** handles a variable an argument only overlaps: `if v in tool.arg`, the
   *then* branch calls the tool with `v` narrowed to the overlap, and the *else* branch
-  continues with `v` narrowed to the rest.
+  continues with `v` narrowed to the rest. Where several arguments are only overlapped, the tests
+  nest, one for each.
+- A **return** hands back a variable whose cells all lie in the goal. A value a test for an
+  argument narrows into the goal is returned only where its tool's schema lists the values that
+  tell the goal's apart: a free text that happens to be spelled as an answer is no report of one.
 - A program is **strong** when every path reaches the goal: strong planning under the
   nondeterminism of tool outputs (Cimatti, Pistore, Roveri and Traverso 2003), with the
   outcomes partitioned by the cells rather than enumerated.
 
-The search deepens iteratively on the calls and tests along a path, so the first program
-found is a shallowest one. Calls no later step reads are then removed, each remaining call
+The search deepens iteratively on the calls and tests along a path (Korf 1985), so the first
+program found is a shallowest one. It starts at a bound no program goes below, and leaves a state
+whose bound exceeds the depth left: the steps to a return where no step takes a value away and
+every step possible is taken at once, an admissible heuristic (Bonet and Geffner 2001). A state
+found to fail at a depth is kept, with whether the bound on depth was why. Calls no later step reads are then removed, each remaining call
 moves into the one branch of a later test that reads it — a path should not make a call
 it does not need, since a call can act on the world — and the program is checked once more
 over the cells before it is returned.
@@ -155,12 +170,12 @@ here, or goes.
   optional object, or one past three levels. "Whatever the tools return" means whatever
   values inside their output schemas.
 - **Search bounds.** The planner searches to a depth bound (6 calls and tests per path by
-  default) over the cells it could decide. A guarded call's other arguments must be held
-  when its test is made, so a call only the *then* branch needs counts on the *else* path
-  too, and a program within the bound can need a deeper search to be found. Of each call
+  default) over the cells it could decide. Every argument of a guarded call must be held, whole or
+  in part, when its first test is made, so a call only the *then* branch needs counts on the *else*
+  path too, and a program within the bound can need a deeper search to be found. Of each call
   it takes the first binding whose argument record checks, among at most 16 candidates
   (`MAX_BINDINGS`): a result's type does not depend on the binding, so one stands for all,
   and a library whose first 16 candidates all fail the record check can hide a program.
 - **Opaque keywords.** A slot that uses `patternProperties`, `propertyNames`,
   `uniqueItems`, `min/maxContains` or a fractional `multipleOf` has exact membership but
-  leaves relations through it undecided ([the compiler](https://github.com/ppigazzini/valgebra-jsonschema/blob/main/docs/02-compiler.md)).
+  leaves relations through it undecided ([the compiler](https://github.com/ppigazzini/valgebra-jsonschema/blob/main/docs/compiler.md)).

@@ -14,6 +14,7 @@ import os
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
+from operator import itemgetter
 from pathlib import Path
 
 from valplan.bench import library
@@ -74,14 +75,16 @@ def measure(
 ) -> tuple[BenchStudy, list[str]]:
     """Run every family, size and seed; return the study and one timing line per row.
 
-    The libraries are independent, so ``jobs`` worker processes run them side by side;
-    `Executor.map` returns the rows in submission order, so the study is the same whatever
-    the number of workers.
+    The libraries are independent, so ``jobs`` worker processes run them side by side, the
+    largest first, so no worker is left with one at the end. The rows are put back in order, so
+    the study is the same whatever the number of workers.
     """
     todo = [(f, n, s) for f in FAMILIES for n in sizes for s in seeds]
     if jobs > 1:
+        largest = sorted(range(len(todo)), key=lambda at: -todo[at][1])
         with ProcessPoolExecutor(max_workers=jobs) as pool:
-            done = list(pool.map(run_one, todo))
+            ran = pool.map(run_one, [todo[at] for at in largest])
+            done = [row for _, row in sorted(zip(largest, ran, strict=True), key=itemgetter(0))]
     else:
         done = [run_one(job) for job in todo]
     rows = [row for row, _ in done]

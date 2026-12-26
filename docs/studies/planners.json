@@ -10,9 +10,9 @@
       "links": 4,
       "proven": 4,
       "undecided links": 0,
-      "cells": 37,
+      "cells": 36,
       "undecided cells": 0,
-      "expanded": 9
+      "expanded": 2
     },
     {
       "library": "helpdesk",
@@ -36,9 +36,9 @@
       "links": 10,
       "proven": 10,
       "undecided links": 0,
-      "cells": 35,
+      "cells": 22,
       "undecided cells": 0,
-      "expanded": 204
+      "expanded": 18
     },
     {
       "library": "helpdesk",
@@ -62,9 +62,9 @@
       "links": 6,
       "proven": 6,
       "undecided links": 0,
-      "cells": 37,
+      "cells": 36,
       "undecided cells": 0,
-      "expanded": 3079
+      "expanded": 214
     },
     {
       "library": "helpdesk",
@@ -88,9 +88,9 @@
       "links": 3,
       "proven": 3,
       "undecided links": 0,
-      "cells": 35,
+      "cells": 19,
       "undecided cells": 0,
-      "expanded": 838
+      "expanded": 32
     },
     {
       "library": "helpdesk",
@@ -109,14 +109,14 @@
       "library": "parcels",
       "task": "return a parcel",
       "planner": "valplan",
-      "program": "none",
-      "stops": 0,
-      "links": 0,
-      "proven": 0,
+      "program": "weak",
+      "stops": 1,
+      "links": 9,
+      "proven": 9,
       "undecided links": 0,
-      "cells": 26,
+      "cells": 14,
       "undecided cells": 0,
-      "expanded": 782
+      "expanded": 30
     },
     {
       "library": "parcels",
@@ -140,9 +140,9 @@
       "links": 18,
       "proven": 18,
       "undecided links": 0,
-      "cells": 26,
+      "cells": 18,
       "undecided cells": 0,
-      "expanded": 1186
+      "expanded": 17
     },
     {
       "library": "parcels",
@@ -166,9 +166,9 @@
       "links": 3,
       "proven": 3,
       "undecided links": 0,
-      "cells": 26,
+      "cells": 11,
       "undecided cells": 0,
-      "expanded": 655
+      "expanded": 18
     },
     {
       "library": "parcels",
@@ -192,9 +192,9 @@
       "links": 3,
       "proven": 3,
       "undecided links": 0,
-      "cells": 26,
+      "cells": 11,
       "undecided cells": 0,
-      "expanded": 7
+      "expanded": 2
     },
     {
       "library": "parcels",
@@ -218,9 +218,9 @@
       "links": 9,
       "proven": 9,
       "undecided links": 0,
-      "cells": 18,
+      "cells": 17,
       "undecided cells": 0,
-      "expanded": 47
+      "expanded": 9
     },
     {
       "library": "valplan strings 8/0",
@@ -244,9 +244,9 @@
       "links": 12,
       "proven": 12,
       "undecided links": 0,
-      "cells": 34,
+      "cells": 24,
       "undecided cells": 0,
-      "expanded": 24
+      "expanded": 8
     },
     {
       "library": "valplan numbers 8/0",
@@ -270,9 +270,9 @@
       "links": 5,
       "proven": 5,
       "undecided links": 0,
-      "cells": 18,
+      "cells": 12,
       "undecided cells": 0,
-      "expanded": 62
+      "expanded": 4
     },
     {
       "library": "valgebra-planning chain 8/0",
@@ -296,9 +296,9 @@
       "links": 9,
       "proven": 9,
       "undecided links": 0,
-      "cells": 18,
+      "cells": 15,
       "undecided cells": 0,
-      "expanded": 33
+      "expanded": 8
     },
     {
       "library": "valplan strings 8/1",
@@ -322,9 +322,9 @@
       "links": 12,
       "proven": 12,
       "undecided links": 0,
-      "cells": 33,
+      "cells": 32,
       "undecided cells": 0,
-      "expanded": 55
+      "expanded": 11
     },
     {
       "library": "valplan numbers 8/1",
@@ -348,9 +348,9 @@
       "links": 5,
       "proven": 5,
       "undecided links": 0,
-      "cells": 18,
+      "cells": 12,
       "undecided cells": 0,
-      "expanded": 62
+      "expanded": 4
     },
     {
       "library": "valgebra-planning chain 8/1",
@@ -376,7 +376,7 @@
       "undecided links": 0,
       "cells": 17,
       "undecided cells": 0,
-      "expanded": 24
+      "expanded": 8
     },
     {
       "library": "valplan strings 8/2",
@@ -400,9 +400,9 @@
       "links": 12,
       "proven": 12,
       "undecided links": 0,
-      "cells": 35,
+      "cells": 25,
       "undecided cells": 0,
-      "expanded": 36
+      "expanded": 9
     },
     {
       "library": "valplan numbers 8/2",
@@ -426,9 +426,9 @@
       "links": 5,
       "proven": 5,
       "undecided links": 0,
-      "cells": 18,
+      "cells": 12,
       "undecided cells": 0,
-      "expanded": 62
+      "expanded": 4
     },
     {
       "library": "valgebra-planning chain 8/2",
@@ -452,9 +452,9 @@
       "links": 9,
       "proven": 9,
       "undecided links": 0,
-      "cells": 22,
+      "cells": 21,
       "undecided cells": 0,
-      "expanded": 117
+      "expanded": 10
     },
     {
       "library": "valplan strings 32/0",
@@ -478,9 +478,9 @@
       "links": 10,
       "proven": 10,
       "undecided links": 0,
-      "cells": 130,
+      "cells": 122,
       "undecided cells": 0,
-      "expanded": 853
+      "expanded": 12
     },
     {
       "library": "valplan numbers 32/0",
@@ -504,9 +504,9 @@
       "links": 5,
       "proven": 5,
       "undecided links": 0,
-      "cells": 54,
+      "cells": 12,
       "undecided cells": 0,
-      "expanded": 9248
+      "expanded": 4
     },
     {
       "library": "valgebra-planning chain 32/0",
@@ -530,9 +530,9 @@
       "links": 12,
       "proven": 12,
       "undecided links": 0,
-      "cells": 22,
+      "cells": 17,
       "undecided cells": 0,
-      "expanded": 138
+      "expanded": 12
     },
     {
       "library": "valplan strings 32/1",
@@ -556,9 +556,9 @@
       "links": 10,
       "proven": 10,
       "undecided links": 0,
-      "cells": 134,
+      "cells": 122,
       "undecided cells": 0,
-      "expanded": 321
+      "expanded": 8
     },
     {
       "library": "valplan numbers 32/1",
@@ -582,9 +582,9 @@
       "links": 5,
       "proven": 5,
       "undecided links": 0,
-      "cells": 54,
+      "cells": 12,
       "undecided cells": 0,
-      "expanded": 9248
+      "expanded": 4
     },
     {
       "library": "valgebra-planning chain 32/1",
@@ -608,9 +608,9 @@
       "links": 9,
       "proven": 9,
       "undecided links": 0,
-      "cells": 22,
+      "cells": 21,
       "undecided cells": 0,
-      "expanded": 343
+      "expanded": 10
     },
     {
       "library": "valplan strings 32/2",
@@ -636,7 +636,7 @@
       "undecided links": 0,
       "cells": 131,
       "undecided cells": 0,
-      "expanded": 170
+      "expanded": 5
     },
     {
       "library": "valplan numbers 32/2",
@@ -660,9 +660,9 @@
       "links": 5,
       "proven": 5,
       "undecided links": 0,
-      "cells": 54,
+      "cells": 12,
       "undecided cells": 0,
-      "expanded": 9248
+      "expanded": 4
     },
     {
       "library": "valgebra-planning chain 32/2",
@@ -688,7 +688,7 @@
       "undecided links": 0,
       "cells": 54,
       "undecided cells": 0,
-      "expanded": 205
+      "expanded": 10
     },
     {
       "library": "valplan strings 128/0",
@@ -712,9 +712,9 @@
       "links": 10,
       "proven": 10,
       "undecided links": 0,
-      "cells": 519,
+      "cells": 507,
       "undecided cells": 0,
-      "expanded": 537
+      "expanded": 8
     },
     {
       "library": "valplan numbers 128/0",
@@ -738,9 +738,9 @@
       "links": 5,
       "proven": 5,
       "undecided links": 0,
-      "cells": 198,
+      "cells": 12,
       "undecided cells": 0,
-      "expanded": 2638952
+      "expanded": 4
     },
     {
       "library": "valgebra-planning chain 128/0",
@@ -764,9 +764,9 @@
       "links": 9,
       "proven": 9,
       "undecided links": 0,
-      "cells": 54,
+      "cells": 48,
       "undecided cells": 0,
-      "expanded": 548
+      "expanded": 10
     },
     {
       "library": "valplan strings 128/1",
@@ -790,9 +790,9 @@
       "links": 12,
       "proven": 12,
       "undecided links": 0,
-      "cells": 514,
+      "cells": 474,
       "undecided cells": 0,
-      "expanded": 2616
+      "expanded": 21
     },
     {
       "library": "valplan numbers 128/1",
@@ -816,9 +816,9 @@
       "links": 5,
       "proven": 5,
       "undecided links": 0,
-      "cells": 198,
+      "cells": 12,
       "undecided cells": 0,
-      "expanded": 2638952
+      "expanded": 4
     },
     {
       "library": "valgebra-planning chain 128/1",
@@ -842,9 +842,9 @@
       "links": 8,
       "proven": 8,
       "undecided links": 0,
-      "cells": 54,
+      "cells": 51,
       "undecided cells": 0,
-      "expanded": 488
+      "expanded": 9
     },
     {
       "library": "valplan strings 128/2",
@@ -868,9 +868,9 @@
       "links": 12,
       "proven": 12,
       "undecided links": 0,
-      "cells": 514,
+      "cells": 482,
       "undecided cells": 0,
-      "expanded": 12497
+      "expanded": 15
     },
     {
       "library": "valplan numbers 128/2",
@@ -894,9 +894,9 @@
       "links": 5,
       "proven": 5,
       "undecided links": 0,
-      "cells": 198,
+      "cells": 12,
       "undecided cells": 0,
-      "expanded": 2638952
+      "expanded": 4
     },
     {
       "library": "valgebra-planning chain 128/2",
@@ -921,8 +921,8 @@
     },
     {
       "planner": "valplan",
-      "predicates": 43,
-      "cells": 94,
+      "predicates": 27,
+      "cells": 78,
       "undecided cells": 0
     }
   ]

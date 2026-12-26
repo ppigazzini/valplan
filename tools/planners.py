@@ -29,6 +29,7 @@ import random
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
+from operator import itemgetter
 from pathlib import Path
 from typing import Any
 
@@ -42,7 +43,7 @@ from valgebra_planning.verify import verify as planning_verify
 from valplan.bench import library as valplan_library
 from valplan.contracts import task as read_task
 from valplan.contracts import tools as read_tools
-from valplan.synth import Planner, witnesses
+from valplan.synth import Planner, cut, witnesses
 from valplan.verify import verify
 
 FORMAT = 1
@@ -155,19 +156,19 @@ def _census() -> list[dict[str, Any]]:
             contracts[f"{stored['server']}.{tool['name']}"] = read_contract(tool)
             tools.append({**tool, "name": f"{stored['server']}.{tool['name']}"})
     goal = {"type": "string"}
-    cut = abstract(
+    cells = abstract(
         predicates(contracts, planning_task("a string to a string", {"text": goal}, goal))
     )
     text = {"type": "object", "properties": {"text": goal}, "required": ["text"]}
     lib = read_tools({"tools": tools})
     task = read_task({"name": "a string to a string", "inputs": text, "goal": goal})
-    counts = Planner(lib, task, witnesses(lib, task)).abstraction.counts()
+    counts = cut(lib, task, witnesses(lib, task)).counts()
     return [
         {
             "planner": "valgebra-planning",
-            "predicates": len(cut.predicates),
-            "cells": len(cut.cells),
-            "undecided cells": sum(c.status == "undecided" for c in cut.cells),
+            "predicates": len(cells.predicates),
+            "cells": len(cells.cells),
+            "undecided cells": sum(c.status == "undecided" for c in cells.cells),
         },
         {
             "planner": "valplan",
@@ -196,8 +197,8 @@ def _run(job: tuple[str, dict[str, Any], dict[str, Any], str]) -> tuple[dict[str
 def study(jobs: int = 1) -> tuple[dict[str, Any], list[str]]:
     """Return the study and a line of times for each task, run ``jobs`` at a time.
 
-    The rows come back in the order submitted, so the study is the same whatever the number of
-    workers.
+    The largest libraries start first, so no worker is left with one at the end. The rows are
+    put back in the tasks' order, so the study is the same whatever the number of workers.
     """
     todo = [
         (name, listing, spec, planner)
@@ -206,8 +207,10 @@ def study(jobs: int = 1) -> tuple[dict[str, Any], list[str]]:
         for planner in PLANNERS
     ]
     if jobs > 1:
+        largest = sorted(range(len(todo)), key=lambda at: -len(todo[at][1]["tools"]))
         with ProcessPoolExecutor(max_workers=jobs) as pool:
-            done = list(pool.map(_run, todo))
+            ran = pool.map(_run, [todo[at] for at in largest])
+            done = [row for _, row in sorted(zip(largest, ran, strict=True), key=itemgetter(0))]
     else:
         done = [_run(job) for job in todo]
     rows, times = [row for row, _ in done], [line for _, line in done]

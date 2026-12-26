@@ -16,13 +16,14 @@ uv run python tools/case.py examples/helpdesk --check docs/studies/helpdesk.json
 
 | task | cells (inhabited / undecided) | program | calls | tests | stops | proven |
 |---|---|---|---:|---:|---:|---|
-| ticket | 37 (37 / 0) | strong | 2 | 0 | 0 | 4 of 4 |
-| settle-latest-invoice | 35 (35 / 0) | strong | 3 | 2 | 0 | 10 of 10 |
-| escalate | 37 (37 / 0) | weak | 3 | 1 | 1 | 6 of 7 |
-| vat-for-customer | 35 (35 / 0) | weak | 2 | 1 | 1 | 3 of 4 |
+| ticket | 36 (36 / 0) | strong | 2 | 0 | 0 | 4 of 4 |
+| settle-latest-invoice | 22 (22 / 0) | strong | 3 | 2 | 0 | 10 of 10 |
+| escalate | 36 (36 / 0) | weak | 3 | 1 | 1 | 6 of 7 |
+| vat-for-customer | 19 (19 / 0) | weak | 2 | 1 | 1 | 3 of 4 |
 
-- The predicates number 26 to 27 per task, so the minterms number up to 2^27; the cells
-  number 35 to 37, every one proven inhabited by a member.
+- The predicates number 10 to 26 per task, so the minterms number up to 2^26; the cells
+  number 19 to 36, every one proven inhabited by a member. Only the tools a program for the task
+  can call to some end are cut, and only the values one can read.
 - Both strong programs verify in full under valgebra-planning's verifier. Each weak program's
   one unproven check is its stop. `escalate` stops on `c1.tier in {'pro', 'free'}`, the
   complete list, since `tier` is an enum; `vat-for-customer` stops on countries outside
@@ -49,12 +50,12 @@ program tests it; the other tools are distractors over random entities.
 
 | tools | predicates | cells | undecided | found | proven | expanded (3 seeds) |
 |---:|---:|---:|---:|---|---|---|
-| 8 | 12 to 14 | 17 to 18 | 0 | 3 of 3 | every check | 24, 33, 47 |
-| 16 | 15 to 16 | 18 | 0 | 3 of 3 | every check | 54, 59, 64 |
-| 32 | 19 to 20 | 22 | 0 | 3 of 3 | every check | 117, 138, 343 |
-| 64 | 31 | 33 | 0 | 3 of 3 | every check | 51, 235, 389 |
-| 128 | 52 | 54 | 0 | 3 of 3 | every check | 205, 488, 548 |
-| 256 | 95 | 97 | 0 | 3 of 3 | every check | 243, 290, 929 |
+| 8 | 10 to 13 | 15 to 17 | 0 | 3 of 3 | every check | 8, 8, 9 |
+| 16 | 15 | 17 to 18 | 0 | 3 of 3 | every check | 8, 9, 10 |
+| 32 | 13 to 19 | 17 to 21 | 0 | 3 of 3 | every check | 10, 10, 12 |
+| 64 | 28 to 31 | 30 to 33 | 0 | 3 of 3 | every check | 6, 10, 11 |
+| 128 | 46 to 52 | 48 to 54 | 0 | 3 of 3 | every check | 9, 10, 10 |
+| 256 | 79 to 87 | 81 to 89 | 0 | 3 of 3 | every check | 9, 10, 11 |
 
 **Numbers**: every tool also takes a quota (an integer range in 10000 to 20000) and
 returns a measure (a range in 0 to 1000); the finishing tools split the measure at 500, and
@@ -62,16 +63,18 @@ every distractor's measure straddles 500.
 
 | tools | predicates | cells | undecided | found | proven | expanded (3 seeds) |
 |---:|---:|---:|---:|---|---|---|
-| 8 | 21 to 22 | 33 to 35 | 0 | 3 of 3 | every check | 24, 36, 55 |
-| 16 | 38 | 65 to 67 | 0 | 3 of 3 | every check | 95, 109, 125 |
-| 32 | 74 | 130 to 134 | 0 | 3 of 3 | every check | 170, 321, 853 |
-| 64 | 148 to 149 | 262 to 268 | 0 | 3 of 3 | every check | 117, 2040, 3616 |
-| 128 | 297 to 298 | 514 to 519 | 0 | 3 of 3 | every check | 537, 2616, 12497 |
-| 256 | 597 | 960 to 984 | 0 | 3 of 3 | every check | 1159, 2337, 34818 |
+| 8 | 16 to 20 | 24 to 32 | 0 | 3 of 3 | every check | 8, 9, 11 |
+| 16 | 35 to 38 | 62 to 65 | 0 | 3 of 3 | every check | 4, 4, 6 |
+| 32 | 67 to 74 | 122 to 131 | 0 | 3 of 3 | every check | 5, 8, 12 |
+| 64 | 136 to 144 | 239 to 260 | 0 | 3 of 3 | every check | 4, 7, 15 |
+| 128 | 271 to 290 | 474 to 507 | 0 | 3 of 3 | every check | 8, 15, 21 |
+| 256 | 566 to 571 | 918 to 941 | 0 | 3 of 3 | every check | 15, 17, 18 |
 
 - Cells grow with the predicates, not with the minterms: the identifiers' patterns are
   pairwise disjoint and decided once per pair, and the numeric cells are decided by
   interval arithmetic.
+- A state is expanded where its calls and tests are tried: the search expands 4 to 21 at every
+  size, since a state from which more steps are needed than the depth leaves is not expanded.
 - Every check of a numeric program is proven, its *else* branch's too: the measure narrowed
   to `[0, 1000]` minus `[0, 499]`, bound to an argument of `[500, 1000]`, is a complement of an
   integer range whose float spelling is admitted, which valgebra decides. `tests/test_synth.py`
@@ -79,10 +82,10 @@ every distractor's measure straddles 500.
   output schemas: no contract is broken.
 - Some programs have fewer than 4 calls: a distractor happens to shorten the chain.
 - Building the abstraction dominates the run time, which `tools/bench.py` prints beside
-  the counts and does not record: 1 s for 256 string tools and 19 s for 256 numeric tools, six
-  libraries at a time on a 16-core machine. A candidate value settles most splits and refutes
-  most relations between the 597 predicates before valgebra is asked. The libraries run in
-  parallel, one per core by default.
+  the counts and does not record: under 1 s for 256 string tools and 6 to 14 s for 256 numeric
+  tools, one library at a time (`--jobs 1`), where no search takes more than 0.1 s. A candidate
+  value settles most splits and refutes most relations between the 571 predicates before valgebra
+  is asked. The libraries run in parallel, one per core by default.
 
 ## Real servers
 
@@ -122,28 +125,28 @@ verifier judges every program either finds. Every link of every program found is
 
 | tasks | valplan | valgebra-planning | cells, valplan | cells, valgebra-planning | states expanded, valplan | states expanded, valgebra-planning |
 |---|---|---|---|---|---|---|
-| helpdesk, 4 | 2 strong, 2 weak | 2 strong, 2 weak | 35 to 37 | 20 to 38 | 9 to 3079 | 3 to 692 |
-| parcels, the 4 with no rule | 2 strong, 1 weak, 1 none | 2 strong, 2 weak | 26 | 11 to 18 | 7 to 1186 | 3 to 30 |
-| valplan's strings, 8 to 128 tools, 9 | 9 strong | 9 strong | 17 to 54 | 15 to 54 | 24 to 548 | 16 to 26 |
-| valplan's numbers, 8 to 128 tools, 9 | 9 strong | 9 strong | 33 to 519 | 24 to 507 | 24 to 12497 | 9 to 46 |
-| valgebra-planning's chain, 8 to 128 tools, 9 | 9 strong | 9 strong | 18 to 198 | 12 | 62 to 2638952 | 10 |
+| helpdesk, 4 | 2 strong, 2 weak | 2 strong, 2 weak | 19 to 36 | 20 to 38 | 2 to 214 | 3 to 692 |
+| parcels, the 4 with no rule | 2 strong, 2 weak | 2 strong, 2 weak | 11 to 18 | 11 to 18 | 2 to 30 | 3 to 30 |
+| valplan's strings, 8 to 128 tools, 9 | 9 strong | 9 strong | 15 to 54 | 15 to 54 | 8 to 12 | 16 to 26 |
+| valplan's numbers, 8 to 128 tools, 9 | 9 strong | 9 strong | 24 to 507 | 24 to 507 | 5 to 21 | 9 to 46 |
+| valgebra-planning's chain, 8 to 128 tools, 9 | 9 strong | 9 strong | 12 | 12 | 4 | 10 |
 
-- **Coverage agrees on 34 of 35 tasks.** On the parcels' "return a parcel" valgebra-planning
-  finds a weak program and valplan none: booking a return takes a state and a weight that each
-  only overlap the argument, and a guarded call here tests one argument, its others held
-  whole ([01-method.md](01-method.md#limits), search bounds).
-- **The cost is where the cut is.** valgebra-planning drops first every tool the goal cannot be
-  reached through, so on its own chain family its cut stays at 12 cells and its search at 10
-  states at every size, where valplan's cut grows with the distractors and its search reaches
-  2638952 states at 128 tools.
+- **valplan's program is no weaker on any of the 35 tasks**: strong on the same 31, weak on the
+  same 4, and with no more stops on each. On `escalate` it stops once where valgebra-planning
+  stops three times. `tests/test_reach.py` holds each row of the study to it.
+- **It cuts no more cells and expands no more states**: fewer cells on the helpdesk's 4 tasks and
+  as many on the other 31, fewer states on 33 tasks and as many on 2. Both planners drop first
+  every tool the goal cannot be reached through, so the cut of the chain family stays at 12 cells
+  at every size.
 - **Each family was written by one planner's author**, so a comparison holds on these sets
   alone. A failure to find a strong program is the search's under the bounds and certifies
   nothing; a found program is proven link by link.
 
 Over the census's 70 tools, for a task taking a string to a string, each planner's own cut:
 valgebra-planning's 43 predicates give 94 cells, none undecided, as the census reads them;
-valplan's 43 give 94 cells, none undecided. The two cut different predicates, so the counts are
-each cut's, not a measure of one rule.
+valplan's 27 give 78 cells, none undecided. valplan cuts no argument a call may leave out and no
+result that meets neither the goal nor an argument, so the two cut different predicates and the
+counts are each cut's, not a measure of one rule.
 
 ## Cell rules on one cut
 

@@ -126,6 +126,13 @@ What changes between the versions Zenodo archives, for a reader holding a versio
   is shown a record merged of one from each predicate it lies inside. In the rules study valplan's
   cut finds a member in all but 2 of the census's 94 cells.
 
+- The planner cuts and calls only the tools the goal can be reached through, and cuts only the
+  slots a program may read; it searches from an admissible bound on the steps to a return, and
+  guards a call by a test for each argument a variable only overlaps. On the planners study's 35
+  tasks it finds a program for every one, the parcels' "return a parcel" too, with no more stops,
+  cells or states than valgebra-planning's planner on any. A study's `expanded` counts the states
+  whose calls and tests are tried, as valgebra-planning counts them.
+
 ### Removed
 
 - The compiler, `valplan/schema.py`, and its studies of the JSON-Schema-Test-Suite,
