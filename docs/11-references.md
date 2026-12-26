@@ -40,6 +40,9 @@
 
 - [valgebra](https://github.com/ppigazzini/valgebra) (MIT or Apache-2.0): the decision
   procedure.
+- M. Gebser, R. Kaminski, B. Kaufmann, T. Schaub. Multi-shot ASP solving with clingo. Theory and
+  Practice of Logic Programming 19(1), 2019. [clingo](https://github.com/potassco/clingo) (MIT)
+  decides which tasks have a program, in `tools/reference.py`.
 - [valgebra-jsonschema](https://github.com/ppigazzini/valgebra-jsonschema): the compiler from JSON
   Schema to valgebra's sets, and the sampler of a schema's values.
 - [valgebra-planning](https://github.com/ppigazzini/valgebra-planning) (MIT or Apache-2.0): the

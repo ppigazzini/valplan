@@ -31,6 +31,8 @@ uv run python tools/bench.py --check docs/studies/bench.json
 uv run python tools/census.py --check docs/studies/census.json
 uv run python tools/planners.py --check docs/studies/planners.json
 uv run python tools/random_libraries.py --check docs/studies/random.json
+uv run python tools/reference.py --check docs/studies/reference.json
+uv run python tools/typings.py --check docs/studies/typings.json
 uv run python tools/rules.py --check docs/studies/rules.json
 ```
 
@@ -58,6 +60,12 @@ uv run python tools/rules.py --check docs/studies/rules.json
 - **2100 random libraries**: valplan finds as strong a program as valgebra-planning on each and a
   stronger one on 52. On simulated tools its programs reach the goal in 110879 runs to
   103807 of 178200, more often on 189 libraries and less often on 13.
+- **An exact reference**: the answer set solver clingo decides which of those tasks have a program
+  of any length. valplan finds every strong one, 31 of 31 and 359 of 359, and 532 of the random
+  libraries' 583 weak ones, where valgebra-planning finds 480; a deeper search finds the other 51.
+- **What the types decide**: the same search over the types a schema has in TypeScript or Python
+  finds 1662 programs on the random libraries, and 1278 of them are unsound; over the sets it finds
+  891, all sound.
 
 ## Running
 

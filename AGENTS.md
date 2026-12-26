@@ -30,6 +30,8 @@ uv run --no-sync python tools/bench.py --check docs/studies/bench.json   # 26 s 
 uv run --no-sync python tools/census.py --check docs/studies/census.json
 uv run --no-sync python tools/planners.py --check docs/studies/planners.json   # 28 s with --jobs 4
 uv run --no-sync python tools/random_libraries.py --check docs/studies/random.json   # 25 s with --jobs 6
+uv run --no-sync python tools/reference.py --check docs/studies/reference.json   # 41 s with --jobs 9
+uv run --no-sync python tools/typings.py --check docs/studies/typings.json   # 57 s with --jobs 9
 uv run --no-sync python tools/rules.py --check docs/studies/rules.json
 ```
 

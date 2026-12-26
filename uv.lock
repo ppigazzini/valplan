@@ -90,6 +90,25 @@ wheels = [
 ]
 
 [[package]]
+name = "clingo"
+version = "5.8.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cffi" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/dd/4e/bdd41eec3d3717883c16ec22c69f139101c8396449449d4b91f698b58da1/clingo-5.8.3.tar.gz", hash = "sha256:28778784f8f4e8d842a027ceabc8afd3493d0ce49494c8a7dfe960a7556be0e9", size = 5428233, upload-time = "2026-11-03T22:14:23.636Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c5/e9/8c97d3e5e797dc5d498afc67416975126d466d9dd86fe40dfd7dd999b6d1/clingo-5.8.3-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:6598d7f9e80365859a64f799bf2a1d6ea3e8926a31f76259a891742d7d4aa626", size = 1524035, upload-time = "2026-11-03T22:13:55.649Z" },
+    { url = "https://files.pythonhosted.org/packages/ad/9b/763ae81e8f6ed2e39a37d4d0ef231e5f9b3a0f0fc67ae3f4dba8bc58198f/clingo-5.8.3-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:6c23f31ce968f80cf8a683921fb2a09d2feed34287c7f6d8bb2661035003a876", size = 1377153, upload-time = "2026-11-03T22:13:57.203Z" },
+    { url = "https://files.pythonhosted.org/packages/13/1a/59c4ea459d5cba37539482b13e1826d3ab61e53a4efbd3058dce594f11e6/clingo-5.8.3-cp315-cp315-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:11bcee62ea68f355583a88855118a2e63f0ea5de34e7756b8c7db49f85c7f3d8", size = 1861724, upload-time = "2026-11-03T22:13:58.753Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/a1/d5260aa095ff368f6c96f3ee93de7cd984243ffa3a0f595e812464ab4388/clingo-5.8.3-cp315-cp315-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:95c0c0b5adbd5c85fd6e36a03d4bcf35ead1602652cb364b6f3dcee39d80bb79", size = 2266675, upload-time = "2026-11-03T22:14:00.314Z" },
+    { url = "https://files.pythonhosted.org/packages/92/1d/54cc3ef5e148269f47b020ac6e6264fde75d27b6ed9458e2f4ef6a79f17a/clingo-5.8.3-cp315-cp315-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:b88c59cbcfc212c4d48242f28224da863e5bc3e6b4fa4c6901bc936f977e1831", size = 1983503, upload-time = "2026-11-03T22:14:01.791Z" },
+    { url = "https://files.pythonhosted.org/packages/64/e3/ece2650cb8ebb02abebbc75690da1976d2e7bffab342d12f3e32b704bbdd/clingo-5.8.3-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:bc8c422f0fde9bfe0ce5f4a26f37ec2aa1a583572f51015d9419ba76e4192e31", size = 3066656, upload-time = "2026-11-03T22:14:03.374Z" },
+    { url = "https://files.pythonhosted.org/packages/f3/51/9282abb0d346c7316e41d0600d43b7c1399a23e22817b280805f78b0c9a3/clingo-5.8.3-cp315-cp315-win_amd64.whl", hash = "sha256:73522b3aaaa87666352c4f7fcb2c170f4b4ec848606f0ff84bb1a7761c279079", size = 1663229, upload-time = "2026-11-03T22:14:04.799Z" },
+    { url = "https://files.pythonhosted.org/packages/3b/96/8e0e0fa5d7be62ce0705728b7257d6916c8af534116e1f9f34ee9bab3f38/clingo-5.8.3-cp315-cp315t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:3a1239b8b0271b4f3650ff230cc2262ece14c9797ece7eab0d9d10a2743d7577", size = 1983459, upload-time = "2026-11-03T22:14:06.236Z" },
+]
+
+[[package]]
 name = "colorama"
 version = "0.4.6"
 source = { registry = "https://pypi.org/simple" }
@@ -768,6 +787,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "clingo" },
     { name = "jsonschema" },
     { name = "mcp" },
     { name = "pre-commit" },
@@ -786,6 +806,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "clingo", specifier = ">=5.8.3" },
     { name = "jsonschema", specifier = ">=4.26.0" },
     { name = "mcp", specifier = ">=2.4.1,<3" },
     { name = "pre-commit", specifier = ">=4.7.0" },

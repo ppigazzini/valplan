@@ -15,6 +15,9 @@ What changes between the versions Zenodo archives, for a reader holding a versio
   listings.
 - The study of this planner and valgebra-planning's on the same 35 tasks, on 2100 random libraries
   with every program run on simulated tools, and of each cell rule against valgebra-planning's cut.
+- The study of which of those tasks have a program of any length, decided by the solver clingo, and
+  the study of one search over names, over the types a schema has in a programming language, and
+  over the sets.
 
 ### Changed
 

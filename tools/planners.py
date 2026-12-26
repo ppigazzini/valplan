@@ -81,7 +81,8 @@ def chain_library(size: int, seed: int) -> tuple[dict[str, Any], dict[str, Any]]
     return {"tools": tools}, {"name": "reach the end", "inputs": inputs, "goal": _id(f"k{CHAIN}")}
 
 
-def _libraries() -> list[tuple[str, dict[str, Any], list[dict[str, Any]]]]:
+def libraries() -> list[tuple[str, dict[str, Any], list[dict[str, Any]]]]:
+    """Return each library of the study by name, with its tasks."""
     found = []
     for name in ("helpdesk", "parcels"):
         directory = ROOT / "examples" / name
@@ -202,7 +203,7 @@ def study(jobs: int = 1) -> tuple[dict[str, Any], list[str]]:
     """
     todo = [
         (name, listing, spec, planner)
-        for name, listing, specs in _libraries()
+        for name, listing, specs in libraries()
         for spec in specs
         for planner in PLANNERS
     ]

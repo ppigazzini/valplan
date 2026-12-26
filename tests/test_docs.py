@@ -148,3 +148,44 @@ class TestRandomLibraries:
         assert f"more often on {more} libraries and less often on {less}" in " ".join(
             readme.split()
         )
+
+
+class TestReferenceAndTypings:
+    REFERENCE = _study("reference.json")["rows"]
+    TYPINGS = _study("typings.json")["rows"]
+
+    def test_the_results_page_carries_what_each_planner_finds_of_what_there_is(self):
+        page = _page("docs/04-results.md")
+        for row in self.REFERENCE:
+            for best in ("strong", "weak", "none"):
+                found = [
+                    row[f"best {best}, {who} {best}"] for who in ("valplan", "valgebra-planning")
+                ]
+                counts = " | ".join(map(str, [row[f"best {best}"], *found]))
+                assert f"| {row['set']}, {row['tasks']} | {best} | {counts} |" in page
+
+    def test_the_results_page_carries_every_typings_row(self):
+        page = _page("docs/04-results.md")
+        for row in self.TYPINGS:
+            runs = [row[f"runs {how}"] for how in ("reaching the goal", "breaking a contract")]
+            assert (
+                f"| {row['set']}, {row['tasks']} | {row['typing']} | {row['programs']}"
+                f" | {row['sound']} | {row['strong and sound']} of {row['called strong']}"
+                f" | {row['links not proven']} of {row['links']}"
+                f" | {runs[0]} | {runs[1]} | {row['runs']} |"
+            ) in page
+
+    def test_the_readme_quotes_both(self):
+        readme = " ".join(_page("README.md").split())
+        (drawn,) = (row for row in self.REFERENCE if row["set"] == "random libraries")
+        ours, theirs = (drawn[f"best weak, {who} weak"] for who in ("valplan", "valgebra-planning"))
+        assert f"{ours} of the random libraries' {drawn['best weak']} weak ones" in readme
+        assert f"where valgebra-planning finds {theirs}" in readme
+        (types,) = (
+            row
+            for row in self.TYPINGS
+            if (row["set"], row["typing"]) == ("random libraries", "language types")
+        )
+        unsound = types["programs"] - types["sound"]
+        assert f"finds {types['programs']} programs" in readme
+        assert f"and {unsound} of them are unsound" in readme

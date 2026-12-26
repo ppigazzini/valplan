@@ -126,7 +126,7 @@ def library(family: str, seed: int) -> tuple[Schema, Schema]:
     return {"tools": tools}, {"name": f"{family} {seed}", "inputs": inputs, "goal": _value(rng)}
 
 
-def _answers(listing: Schema, name: str) -> dict[str, list[Any]]:
+def answers(listing: Schema, name: str) -> dict[str, list[Any]]:
     """Return the values each tool answers with, drawn from its output schema."""
     return {
         tool["name"]: Sampler(tool["outputSchema"], random.Random(f"{name}:{tool['name']}")).draw(
@@ -136,13 +136,13 @@ def _answers(listing: Schema, name: str) -> dict[str, list[Any]]:
     }
 
 
-def _tool(name: str, answers: list[Any], nth: int) -> Callable[..., Any]:
+def simulated(name: str, drawn: list[Any], nth: int) -> Callable[..., Any]:
     """Return a tool that answers a call by the call and the run's place alone."""
 
     def answer(**arguments: object) -> Any:
         asked = f"{nth}:{name}:{json.dumps(arguments, sort_keys=True)}"
         chosen = int.from_bytes(hashlib.sha256(asked.encode()).digest()[:6], "big")
-        return answers[chosen % len(answers)]
+        return drawn[chosen % len(drawn)]
 
     return answer
 
@@ -178,11 +178,11 @@ def _one(job: tuple[str, int]) -> Counter[str] | None:
         return counts
     found: list[Block | None] = [None if ours is None else block(lib, task, ours), theirs.program]
     reached = [0, 0]
-    answers = _answers(listing, spec["name"])
+    drawn = answers(listing, spec["name"])
     rng = random.Random(f"{spec['name']}:inputs")
     given = Sampler(spec["inputs"], rng).draw(spec["inputs"], RUNS)
     for nth in range(RUNS):
-        tools = {name: _tool(name, values, nth) for name, values in answers.items()}
+        tools = {name: simulated(name, values, nth) for name, values in drawn.items()}
         for who, program in enumerate(found):
             if program is not None:
                 ended = run(program, contracts, read, given[nth % len(given)], tools)

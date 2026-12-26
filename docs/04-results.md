@@ -182,6 +182,71 @@ programs, and the last columns count the runs that reach the goal.
 - **The answers are drawn, not observed**: a share of runs measures what the schemas admit, and says
   nothing of how often a real tool gives each value.
 
+## An exact reference
+
+```bash
+uv run --no-sync python tools/reference.py --check docs/studies/reference.json
+```
+
+Both planners search to a depth, so what neither finds may still exist. The answer set solver clingo
+(Gebser, Kaminski, Kaufmann and Schaub 2019) decides whether a task has a program of any length. A
+call takes no value away, so a strong program exists exactly where no choice of one answer for each
+tool keeps the goal out of reach, and the solver is asked for such a choice. The encoding,
+`tools/reference.py`, reads valplan's cells of every tool of a library and none of its search.
+
+| tasks | the best program there is | tasks | found by valplan | found by valgebra-planning |
+|---|---|---:|---:|---:|
+| the planners study, 35 | strong | 31 | 31 | 31 |
+| the planners study, 35 | weak | 4 | 4 | 4 |
+| the planners study, 35 | none | 0 | 0 | 0 |
+| random libraries, 2100 | strong | 359 | 359 | 359 |
+| random libraries, 2100 | weak | 583 | 532 | 480 |
+| random libraries, 2100 | none | 1158 | 1158 | 1158 |
+
+- **valplan finds every strong program there is**, 31 of 31 and 359 of 359, and calls no other
+  program strong. So does valgebra-planning.
+- **It finds 532 of the 583 random libraries' weak programs, and valgebra-planning 480.** Each of
+  the 51 it misses at depth 5 it finds at a depth of 13 or less, so the depth bound is the one thing
+  it misses a program for.
+- **The reference shares the cells**, so it measures the search and not the abstraction: a cell cut
+  wrong would mislead both. The study counts the undecided cells of these tasks, and there is none.
+
+## What the types decide
+
+```bash
+uv run --no-sync python tools/typings.py --check docs/studies/typings.json
+```
+
+One search, valplan's, over four typings of the same tools. *Names* chain tools as a registry of
+named types does: a value fits an argument of the same schema alone. *Language types* are what a
+schema leaves in TypeScript or in a Python signature: its kind, its literals, its unions and its
+records, with no pattern, bound or length. Under those the shortest program from a text to a text
+returns the text, so a row apart has a program make a call first. *Sets* are the schemas themselves.
+Every program is then judged on the contracts as they are: it is *sound* where valgebra-planning's
+verifier proves each link, and each runs 200 times on simulated tools that refuse an argument
+outside their contract.
+
+| tasks | types | programs | sound | strong and sound, of those called strong | links not proven | runs reaching the goal | runs breaking a contract | runs |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| the planners study, 35 | names | 10 | 10 | 10 of 10 | 0 of 48 | 2000 | 0 | 7000 |
+| the planners study, 35 | language types | 35 | 0 | 0 of 35 | 36 of 36 | 0 | 7000 | 7000 |
+| the planners study, 35 | language types, a call made | 35 | 0 | 0 of 35 | 57 of 79 | 0 | 7000 | 7000 |
+| the planners study, 35 | sets | 35 | 35 | 31 of 31 | 0 of 288 | 6440 | 0 | 7000 |
+| random libraries, 2100 | names | 72 | 72 | 69 of 69 | 0 of 85 | 14145 | 0 | 420000 |
+| random libraries, 2100 | language types | 1662 | 384 | 294 of 1296 | 1733 of 3401 | 79634 | 226475 | 420000 |
+| random libraries, 2100 | language types, a call made | 1600 | 151 | 53 of 1075 | 2918 of 5115 | 24057 | 260279 | 420000 |
+| random libraries, 2100 | sets | 891 | 891 | 359 of 359 | 0 of 2591 | 110879 | 0 | 420000 |
+
+- **Over the sets every program is sound and no run breaks a contract.** Over language types 1278 of
+  the 1662 programs found on the random libraries are unsound, 1002 of the 1296 called strong among
+  them, and 226475 of the 420000 runs break a contract. On the planners study all 35 are unsound: an
+  identifier of any kind is a string there.
+- **Over names every program is sound and few are found**: 72 of the 942 random libraries that have
+  a program, where the sets give 891. A value that lies in an argument under another schema is not
+  passed, and none is tested.
+- **The typings are transformations of the schemas**, not the libraries that use such types: no
+  other package's planner or type checker runs here.
+
 ## Cell rules on one cut
 
 ```bash
@@ -233,5 +298,8 @@ cells of ranges and steps.
 
 ## Not measured
 
+- The published planners for strong cyclic and strong planning under nondeterminism, PRP, PR2,
+  FOND-SAT and Paladinus. The exact reference says which programs they could find on these tasks,
+  and not the states or the size of policy each would take.
 - Programs proposed by a language model. The verifier reads them as JSON; a comparison
   needs a fixed model, prompt and task set, run and recorded.
