@@ -460,6 +460,29 @@ class TestKeywordRecords:
         assert t.ignored == {"maximum"}
         assert t.arg("speed").schema.is_valid(9)
 
+    def test_a_tool_records_a_keyword_that_asserts_nothing_without_another(self):
+        # Draft 2020-12 reads a `then` beside no `if` as no assertion (Core, section 10.2.2.2).
+        schema = {
+            "type": "object",
+            "properties": {"n": {"type": "integer", "then": {"maximum": 5}}},
+        }
+        (t,) = read_tools({"tools": [{"name": "walk", "inputSchema": schema}]})
+        assert t.ignored == {"then"}
+        assert t.arg("n").schema.is_valid(9)
+
+    def test_a_resource_inside_a_schema_is_read_in_the_draft_it_declares(self):
+        # A draft-07 resource reads nothing beside its `$ref`, so its `maximum` caps nothing.
+        speed = {
+            "$id": "https://example.org/speed",
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "allOf": [{"$ref": "#/definitions/any", "maximum": 0.5}],
+            "definitions": {"any": {"type": "number"}},
+        }
+        schema = {"type": "object", "properties": {"speed": speed}, "required": ["speed"]}
+        (t,) = read_tools({"tools": [{"name": "walk", "inputSchema": schema}]})
+        assert t.ignored == {"maximum"}
+        assert t.arg("speed").schema.is_valid(9)
+
     @pytest.mark.parametrize("applicator", ["anyOf", "oneOf", "allOf"])
     def test_a_tool_records_an_ignored_bound_inside_a_branch(self, applicator):
         speed = {applicator: [{"$ref": "#/definitions/speed", "maximum": 0.5}]}
@@ -498,15 +521,14 @@ class TestDegenerateContracts:
     @pytest.mark.parametrize(
         "empty",
         [
-            {"type": "integer", "multipleOf": 8192, "minimum": 1, "maximum": 5},
-            {"type": "integer", "multipleOf": 5000, "minimum": 1, "maximum": 4999},
-            {"type": "number", "multipleOf": 8192, "exclusiveMinimum": 0, "exclusiveMaximum": 8192},
+            {"type": "integer", "multipleOf": 10**18, "minimum": 1, "maximum": 10**18 - 1},
+            {"type": "integer", "multipleOf": 10**18, "minimum": -(10**18) + 1, "maximum": -1},
+            {"type": "number", "multipleOf": 10**18, "minimum": 1, "maximum": 10**18 - 1},
         ],
     )
     def test_a_result_only_the_cells_prove_empty_is_refused(self, empty):
-        # A step past the period valgebra's floats read is left to a relation it declines,
-        # so the contract reads; interval arithmetic
-        # does, and a program returning the result would be accepted for any goal.
+        # valgebra leaves a step of 10**18 open, so the contract reads. Interval arithmetic
+        # decides it, and a program returning the result would be accepted for any goal.
         lib = read_tools({"tools": [self._tool("broken", {"x": {"type": "string"}}, {"g": empty})]})
         inputs = {"type": "object", "properties": {"x": {"type": "string"}}, "required": ["x"]}
         task = read_task({"name": "t", "inputs": inputs, "goal": {"const": "never"}})
@@ -514,7 +536,7 @@ class TestDegenerateContracts:
             Planner(lib, task, witnesses(lib, task))
 
     def test_an_input_only_the_cells_prove_empty_is_refused(self):
-        empty = {"type": "integer", "multipleOf": 8192, "minimum": 1, "maximum": 5}
+        empty = {"type": "integer", "multipleOf": 10**18, "minimum": 1, "maximum": 10**18 - 1}
         inputs = {"type": "object", "properties": {"n": empty}, "required": ["n"]}
         task = read_task({"name": "t", "inputs": inputs, "goal": {"const": "never"}})
         with pytest.raises(Unsupported, match="input 'n' admits no value"):

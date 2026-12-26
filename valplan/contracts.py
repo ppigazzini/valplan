@@ -31,6 +31,7 @@ from valgebra_jsonschema import (
     SUPPORTED,
     Compiler,
     Unsupported,
+    ignored_keywords,
     older,
     upgrade,
 )
@@ -64,9 +65,9 @@ class Tool:
     input: Validator[Any]
     description: str = ""
     opaque: frozenset[str] = frozenset()
-    #: Keywords outside the vocabulary, read as annotations, and those an older draft ignores
-    #: that draft 2020-12 would read as assertions, as a draft-07 `maximum` beside a `$ref`
-    #: (`Compiler.ignored`).
+    #: Each keyword the draft of the schema holding it ignores, as a misspelled bound, a draft-07
+    #: `maximum` beside a `$ref` or a `then` beside no `if`: it bounds nothing. Read from the
+    #: schemas as written, since an upgrade drops it.
     ignored: frozenset[str] = frozenset()
     #: The input schema constrains each property on its own and nothing across them, so
     #: an argument record is inside it exactly when each bound argument is inside its own
@@ -127,30 +128,30 @@ def inhabited(found: tuple[Slot, ...], where: str) -> tuple[Slot, ...]:
 
 
 def _current(schema: Any) -> Any:
-    """Return ``schema`` in draft 2020-12, upgrading it when it declares an older draft."""
-    if (draft := older(schema)) is not None:
-        return upgrade(schema, draft)
-    return schema
+    """Return ``schema`` in draft 2020-12, as a `Compiler` reads it.
+
+    Each resource inside it that declares an older draft is upgraded too: a compiler refuses a
+    document holding one (JSON Schema 2020-12 Core, section 9.3.2). A document naming no older
+    draft is returned itself.
+    """
+    return upgrade(schema, older(schema))
 
 
 def tool(spec: Mapping[str, Any]) -> Tool:
     """Read one entry of an MCP ``tools/list`` result.
 
-    A schema that declares draft-07, as schemas generated from TypeScript types often do, or
-    draft-06 or draft-04, is upgraded first.
+    A schema that declares an older draft, as schemas generated from TypeScript types often do,
+    or holds a resource declaring one, is upgraded first.
     """
     name = spec["name"]
-    spec = {
-        **spec,
-        "inputSchema": _current(spec["inputSchema"]),
-        **({"outputSchema": _current(spec["outputSchema"])} if "outputSchema" in spec else {}),
-    }
+    written = [spec[key] for key in ("inputSchema", "outputSchema") if key in spec]
     try:
         # Compiled whole first, so a malformed keyword is refused by name before the slots
-        # are read; the compilers also name the keywords read opaquely or as annotations.
-        compiler = Compiler(spec["inputSchema"])
-        compiler.compile(spec["inputSchema"])
-        out = spec.get("outputSchema")
+        # are read; the compilers also name the keywords read opaquely.
+        accepted = _current(spec["inputSchema"])
+        compiler = Compiler(accepted)
+        compiler.compile(accepted)
+        out = _current(spec["outputSchema"]) if "outputSchema" in spec else None
         reader = Compiler(out)
         if out is not None:
             reader.compile(out)
@@ -182,7 +183,7 @@ def tool(spec: Mapping[str, Any]) -> Tool:
         contract.accepts,
         spec.get("description", ""),
         frozenset(compiler.opaque | reader.opaque),
-        frozenset(compiler.ignored | reader.ignored),
+        frozenset(keyword for schema in written for keyword, _ in ignored_keywords(schema)),
         plain=contract.plain,
         output=JSON if contract.returns is None else contract.returns,
         contract=contract,

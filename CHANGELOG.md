@@ -8,8 +8,10 @@ What changes between the versions Zenodo archives, for a reader holding a versio
 ### Changed
 
 - JSON Schema is read by [valgebra-jsonschema](https://github.com/ppigazzini/valgebra-jsonschema)
-  0.0.18, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
-  0.0.19's contract reader, on valgebra 0.0.43; each is held below its next `0.0.x` minor.
+  0.0.20, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
+  0.0.20's contract reader, on valgebra 0.0.44; each is held below its next `0.0.x` minor.
+- A resource inside a tool's schema or a task's that declares an older draft is read in that draft
+  (JSON Schema 2020-12 Core, section 9.3.2): a draft-07 `maximum` beside a `$ref` there caps nothing.
 - A string `const` or `enum` and an anchored `pattern` of its words are one set, as
   valgebra-jsonschema 0.0.18 compiles them, so a result `^(pro|free)$` fills an argument
   `enum: ["pro", "free"]` in a strong program, where the program tested the result first and
@@ -23,8 +25,10 @@ What changes between the versions Zenodo archives, for a reader holding a versio
 - A run's `ContractError` for an argument record or a result names each place and the keyword
   broken there, `customer_id: pattern`, as valgebra-planning 0.0.19's `Contract.refused` writes
   them, after the value it showed alone.
-- A tool's `ignored` names a keyword its draft ignores inside `oneOf`, `not`, `if` and `contains`
-  too, as valgebra-jsonschema 0.0.18's compiler records it.
+- A tool's `ignored` names every keyword the draft of the schema holding it ignores, as
+  valgebra-jsonschema's `ignored_keywords` lists them from the schemas as written: one inside
+  `oneOf`, `not`, `if` and `contains`, and one its draft gives no effect without another, as a
+  `then` beside no `if`.
 - The census reads the seven reference servers at their releases of December 18: time, fetch and
   git 2026.12.18, everything and filesystem 2.5.0, memory 2.2.4 and sequential-thinking 2.2.2.
   They list 70 tools where 67, git's `git_diff_summary` and filesystem's `delete_file` and
