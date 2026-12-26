@@ -3,8 +3,7 @@
 Every number below is printed by a committed command and recorded as counts in
 [`studies/`](studies/); each tool's `--check` reruns it.
 
-The compiler's counts are the
-[companion's](https://github.com/ppigazzini/valgebra-jsonschema/blob/main/docs/04-results.md).
+The compiler's counts are [valgebra-jsonschema's](https://github.com/ppigazzini/valgebra-jsonschema/blob/main/docs/results.md).
 
 ## The helpdesk library
 
@@ -218,15 +217,15 @@ found.
 
 ## Undecided cells
 
-None, in any study: every cell is proven empty or proven inhabited, by a member or, where none
-is found, by valgebra. In the helpdesk library and the synthetic ones every inhabited cell holds
-a member. The last to be decided is the helpdesk's integers inside
-`get_subscription.seats` (at least 1) and `vat_rate.rate_percent` (0 to 30) and outside
-`latest_invoice.amount_cents` (1 to 500000), next to `apply_discount.percent` (5 to 30 in
-steps of 5). Interval arithmetic proves the cell empty, since 1 to 30 lies inside 1 to 500000,
-and reads the step as a lattice (`valplan/ranges.py`). valgebra decides such cells too, and the
-rule is what keeps them cheap and gives each a member: in the rules study the 64-tool numbers task
-keeps the same 260 cells without the rule, 29 of them with no member.
+None, in any study: every cell is proven empty or proven inhabited, by a member or, where none is
+found, by valgebra. In the helpdesk library and the synthetic ones every inhabited cell holds a
+member. One cell shows what arithmetic adds: the helpdesk's integers inside `get_subscription.seats`
+(at least 1) and `vat_rate.rate_percent` (0 to 30) and outside `latest_invoice.amount_cents` (1 to
+500000), next to `apply_discount.percent` (5 to 30 in steps of 5). Interval arithmetic proves the
+cell empty, since 1 to 30 lies inside 1 to 500000, and reads the step as a lattice
+(`valplan/ranges.py`). valgebra decides such cells too, and the rule is what keeps them cheap and
+gives each a member: in the rules study the 64-tool numbers task keeps the same 260 cells without
+the rule, 29 of them with no member.
 
 An undecided cell would be kept and covered, so it would cost completeness, never
 soundness. `tests/test_ranges.py` holds the interval rule to enumeration on 3000 random

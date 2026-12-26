@@ -45,8 +45,11 @@ count moved.
   proven" into "false" or "true". A cell or a relation valgebra cannot decide
   is kept and counted, never dropped.
 - A JSON Schema keyword the compiler does not translate raises `Unsupported`;
-  it is never skipped. the companion's `docs/03-conformance.md` holds the keyword inventory and the
-  ledger of differences; a new difference goes there before the code.
+  it is never skipped. valgebra-jsonschema's [conformance page](https://github.com/ppigazzini/valgebra-jsonschema/blob/main/docs/conformance.md)
+  holds the keyword inventory and the ledger of differences; a new difference goes there
+  before the code.
+- A claim rests on the contracts, the sets and a published result, never on a package built on
+  this one: [what a claim rests on](docs/10-writing.md#what-a-claim-rests-on).
 - `valplan/_valgebra.py` is the only module that imports valgebra; derived forms
   are recipes written there once. `valplan/_planning.py` is the only module of the
   package that imports valgebra-planning.

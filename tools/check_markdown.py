@@ -1,4 +1,7 @@
-r"""Check Markdown against the rendering rules of `docs/10-writing.md`, and for dead links.
+r"""Check Markdown against the rules of `docs/10-writing.md` a pattern can hold.
+
+A link or a file of this tree a page names must exist, and no page but the writing standard and
+the changelog holds a word of history.
 
 GitHub's inline math renderer is strict and its failures are silent: the page
 renders, wrongly. `$^{238}$U` becomes a dangling superscript, `\\!`
@@ -32,6 +35,20 @@ RULES: tuple[tuple[str, str], ...] = (
 )
 
 FENCE = re.compile(r"^\s*(```|~~~)")
+#: A file or a directory of this tree in a code span. `tools/list`, an MCP method, is neither.
+NAMED = re.compile(r"`((?:\.github|docs|examples|tests|tools|valplan)/[\w./-]*(?:\.\w+|/))`")
+#: A link out of the tree, whose text may name a file of another one.
+OUTSIDE = re.compile(r"\[[^\]]*\]\(https?://[^)]*\)")
+#: A word that tells how a page's subject came to be, where the page states what it is.
+HISTORY = re.compile(
+    r"\b(previously|formerly|historically|originally|at one point|in the past|back then"
+    r"|before this change|we had|until now|was tried|no longer)\b",
+    re.IGNORECASE,
+)
+#: The pages a rule does not read: the standard quotes the words, and the changelog names files a
+#: version removed.
+HISTORY_EXEMPT = {"docs/10-writing.md", "CHANGELOG.md"}
+NAMED_EXEMPT = {"CHANGELOG.md"}
 LINK = re.compile(r"\[[^\]]*\]\(([^)#\s]+)(?:#[^)\s]*)?\)")
 
 
@@ -101,7 +118,15 @@ def check(path: Path) -> list[str]:
 
         if in_fence:
             continue
+        if path.as_posix() not in NAMED_EXEMPT:
+            problems.extend(
+                f"{path}:{n}: names a file the tree lacks -> {named}"
+                for named in NAMED.findall(OUTSIDE.sub("", raw))
+                if not Path(named).exists()
+            )
         line = strip_code_spans(raw)
+        if path.as_posix() not in HISTORY_EXEMPT and (word := HISTORY.search(line)):
+            problems.append(f"{path}:{n}: a word of history -> {word[0]}")
         if line.count("$") % 2:
             problems.append(f"{path}:{n}: odd number of $ -- the whole line stops rendering")
         for pattern, why in RULES:

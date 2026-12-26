@@ -24,18 +24,10 @@
   Validation of modern JSON Schema: formalization and complexity. POPL 2024.
 - L. Attouche, M.-A. Baazizi, D. Colazzo, G. Ghelli, C. Sartiani, S. Scherzinger. Witness
   generation for JSON Schema. PVLDB 15(13), 2022.
-- L. Attouche, M.-A. Baazizi, D. Colazzo, Y. Ding, L. Escher, M. Fruth, G. Ghelli,
-  C. Sartiani, S. Scherzinger. A test suite for JSON Schema containment. ER 2021 demos,
-  CEUR-WS 2958. Its [pairs](https://github.com/sdbs-uni-p/json-schema-containment-testsuite)
-  (MIT) are the questions of `tools/containment.py`.
 - A. Habib, A. Shinnar, M. Hirzel, M. Pradel. Finding data compatibility bugs with JSON
   subschema checking. ISSTA 2021. [arXiv:1911.12651](https://arxiv.org/abs/1911.12651)
-- S. Geng, H. Cooper, M. Moskal, S. Jenkins, J. Berman, N. Ranchin, R. West, E. Horvitz,
-  H. Nori. JSONSchemaBench: a rigorous benchmark of structured outputs for language models.
-  [arXiv:2501.10868](https://arxiv.org/abs/2501.10868), 2025. Its 9558 schemas are the
-  real-world corpus of `tools/corpus.py`.
-- [JSON Schema draft 2020-12](https://json-schema.org/draft/2020-12) and the
-  [JSON-Schema-Test-Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite) (MIT).
+- [JSON Schema draft 2020-12](https://json-schema.org/draft/2020-12). The suites and corpora its
+  compiler is held to are [valgebra-jsonschema's](https://github.com/ppigazzini/valgebra-jsonschema/blob/main/docs/results.md).
 
 ## Synthesis from typed components
 
@@ -48,6 +40,10 @@
 
 - [valgebra](https://github.com/ppigazzini/valgebra) (MIT or Apache-2.0): the decision
   procedure.
+- [valgebra-jsonschema](https://github.com/ppigazzini/valgebra-jsonschema): the compiler from JSON
+  Schema to valgebra's sets, and the sampler of a schema's values.
+- [valgebra-planning](https://github.com/ppigazzini/valgebra-planning) (MIT or Apache-2.0): the
+  contract reader and the verifier, and the planner this one is compared with.
 - [Model Context Protocol](https://modelcontextprotocol.io/), revisions 2025-06-18 (a tool's
   `inputSchema` and `outputSchema`), 2025-11-25 (JSON Schema 2020-12 the default dialect, a
   `$schema` choosing another) and 2026-07-28 (`outputSchema` any schema and

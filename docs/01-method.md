@@ -79,15 +79,15 @@ and small:
   different keys. A record of each predicate the cell lies inside, merged into one, may, and so
   may an array of one such record.
 
-A cell proven empty is dropped. A cell a candidate falls in is *inhabited*. The candidates are
-the listed constants, a fixed set of generic values at the edges of common bounds, the values a
-sampler draws from each slot's schema (`valgebra_jsonschema.sample`), the members interval
-arithmetic builds and the merged records, and membership is the only judge of each. A cell no candidate falls in is
+A cell proven empty is dropped. A cell a candidate falls in is *inhabited*. The candidates are the
+listed constants, a fixed set of generic values at the edges of common bounds, the values a sampler
+draws from each slot's schema (`valgebra_jsonschema.sample`), the members interval arithmetic builds
+and the merged records, and membership is the only judge of each. A cell no candidate falls in is
 inhabited too where valgebra refutes its inclusion in the empty set, a statement that some value
 lies in it; it has no member to show. A cell whose set valgebra builds none for, past its 128
-recursive definitions, is not asked, and its kind stands in for its set.
-Every other cell is *undecided* and kept: it may be empty, so the planner must still cover it.
-Keeping it can make the planner miss a program; it cannot make it accept a wrong one.
+recursive definitions, is not asked, and its kind stands in for its set. Every other cell is
+*undecided* and kept: it may be empty, so the planner must still cover it. Keeping it can make the
+planner miss a program; it cannot make it accept a wrong one.
 
 ## The planner
 
@@ -117,14 +117,14 @@ The state is the variables the agent holds, each typed by its cells (`valplan/sy
   nondeterminism of tool outputs (Cimatti, Pistore, Roveri and Traverso 2003), with the
   outcomes partitioned by the cells rather than enumerated.
 
-The search deepens iteratively on the calls and tests along a path (Korf 1985), so the first
-program found is a shallowest one. It starts at a bound no program goes below, and leaves a state
-whose bound exceeds the depth left: the steps to a return where no step takes a value away and
-every step possible is taken at once, an admissible heuristic (Bonet and Geffner 2001). A state
-found to fail at a depth is kept, with whether the bound on depth was why. Calls no later step reads are then removed, each remaining call
-moves into the one branch of a later test that reads it — a path should not make a call
-it does not need, since a call can act on the world — and the program is checked once more
-over the cells before it is returned.
+The search deepens iteratively on the calls and tests along a path (Korf 1985), so the first program
+found is a shallowest one. It starts at a bound no program goes below, and leaves a state whose
+bound exceeds the depth left: the steps to a return where no step takes a value away and every step
+possible is taken at once, an admissible heuristic (Bonet and Geffner 2001). A state found to fail
+at a depth is kept, with whether the bound on depth was why. Calls no later step reads are then
+removed, each remaining call moves into the one branch of a later test that reads it — a path should
+not make a call it does not need, since a call can act on the world — and the program is checked
+once more over the cells before it is returned.
 
 Where no strong program exists within the depth, the same search lets an *else* branch stop when its
 *then* branch succeeds. Of the weak programs as shallow it takes the one whose stops leave the
@@ -143,24 +143,23 @@ of undecided cells otherwise, and the keys its result was found to lack (`valpla
 
 ## Why a program is sound
 
-Each binding is accepted only on a proof: cell inclusion, which implies inclusion of the
-predicates, plus the whole input record. The proofs come from valgebra and from three
-exact rules in this package — pairwise relations proven by valgebra, enumeration of listed
-values, arithmetic on ranges of numbers and of sizes — each tested on its own. A static type test on a value
-narrows by set difference over a partition, so the two branches together cover every value and overlap in
-none. An undecided cell is kept and covered. A task input or a tool result whose cells
-are all proven empty is refused: a variable no value can take lies inside every set, and a
-strong plan takes an action only where its outcomes are non-empty (Cimatti, Pistore,
-Roveri and Traverso 2003).
+Each binding is accepted only on a proof: cell inclusion, which implies inclusion of the predicates,
+plus the whole input record. The proofs come from valgebra and from three exact rules in this
+package — pairwise relations proven by valgebra, enumeration of listed values, arithmetic on ranges
+of numbers and of sizes — each tested on its own. A static type test on a value narrows by set
+difference over a partition, so the two branches together cover every value and overlap in none. An
+undecided cell is kept and covered. A task input or a tool result whose cells are all proven empty
+is refused: a variable no value can take lies inside every set, and a strong plan takes an action
+only where its outcomes are non-empty (Cimatti, Pistore, Roveri and Traverso 2003).
 
-The verifier is valgebra-planning's (`valplan/verify.py` writes a program in its language,
-through `valplan/_planning.py`): it checks every program again with valgebra alone, without
-the cells, the search or the three rules. It shares the contract reader and valgebra with the
-planner, so it checks the planning and not those two; the reader is valgebra-planning's on
-valgebra-jsonschema, each held to its own suite, and valgebra's proofs are held against every
-drawn value (`tests/test_properties.py`). A tool whose input constrains each argument alone
-gets no link for its argument record, which holds once each argument does. Where only the interval rule proves a link, a step past the
-period valgebra's floats read, the verifier reports `undecided` for it.
+The verifier is valgebra-planning's (`valplan/verify.py` writes a program in its language, through
+`valplan/_planning.py`): it checks every program again with valgebra alone, without the cells, the
+search or the three rules. It shares the contract reader and valgebra with the planner, so it checks
+the planning and not those two; the reader is valgebra-planning's on valgebra-jsonschema, each held
+to its own suite, and valgebra's proofs are held against every drawn value
+(`tests/test_properties.py`). A tool whose input constrains each argument alone gets no link for its
+argument record, which holds once each argument does. Where only the interval rule proves a link, a
+step past the period valgebra's floats read, the verifier reports `undecided` for it.
 
 ## valgebra-planning
 
@@ -186,14 +185,14 @@ here, or goes.
   errors, constants a task fixes, and policies and flow rules on the calls, and no study here
   compares the two on them. "Whatever the tools return" means whatever values inside their
   output schemas.
-- **Search bounds.** The planner searches to a depth bound (6 calls and tests per path by
-  default) over the cells it could decide. Every argument of a guarded call must be held, whole or
-  in part, when its first test is made, so a call only the *then* branch needs counts on the *else*
-  path too, and a program within the bound can need a deeper search to be found. Of each call
-  it takes the first binding whose argument record checks and that no call before it on the path
-  was made with, among at most 16 candidates
-  (`MAX_BINDINGS`): a result's type does not depend on the binding, so one stands for all,
-  and a library whose first 16 candidates all fail the record check can hide a program.
+- **Search bounds.** The planner searches to a depth bound (6 calls and tests per path by default)
+  over the cells it could decide. Every argument of a guarded call must be held, whole or in part,
+  when its first test is made, so a call only the *then* branch needs counts on the *else* path too,
+  and a program within the bound can need a deeper search to be found. Of each call it takes the
+  first binding whose argument record checks and that no call before it on the path was made with,
+  among at most 16 candidates (`MAX_BINDINGS`): a result's type does not depend on the binding, so
+  one stands for all, and a library whose first 16 candidates all fail the record check can hide a
+  program.
 - **Opaque keywords.** A slot that uses `patternProperties`, `propertyNames`,
   `uniqueItems`, `min/maxContains` or a fractional `multipleOf` has exact membership but
   leaves relations through it undecided ([the compiler](https://github.com/ppigazzini/valgebra-jsonschema/blob/main/docs/compiler.md)).

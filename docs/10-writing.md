@@ -36,22 +36,39 @@ spelling they were published with.
 
 A claim needs evidence in the same sentence or the next one.
 
-- **Measured** — give the number and the command. 975 of 975 suite cases pass, from
-  `tools/case.py examples/helpdesk --check docs/studies/helpdesk.json`.
+- **Measured** — give the number and the command. The verifier proves 10 of 10 checks of
+  `settle-latest-invoice`, from `tools/case.py examples/helpdesk`.
 - **Inferred** — say so first, not in a trailing caveat. "The mechanism is X" and "X is
   consistent with the data" are different claims.
 - **Untested** — say the gap and what would close it. A gap described as a gap is
   information; a gap left implicit is a defect.
 
 Never write a comparative result from one seed without the words "seed N, one sample" in
-the same sentence as the number.
+the same sentence as the number. A choice in the code is tried on other seeds than those a study
+publishes.
+
+## What a claim rests on
+
+**The contracts, the sets and a published result, never a package built on this one.** What a
+program means is the inclusions it rests on, decided by valgebra. What a schema admits is
+valgebra-jsonschema's reading of its draft. How a program is searched for is the published result
+[the references](11-references.md) list. A count is read on a library this tree holds, under
+`examples/` or in a study's driver.
+
+No page, comment, docstring, test, changelog entry or commit message takes what a program using this
+package asked for, its tools or its figures as evidence. A gap found through one is written as what
+it is here: the contracts, the program, the answer given, and the inclusion that states the right
+one. A reader can check a contract in the tree, and cannot check what another program needed.
+
+The packages this one reads through, a published system whose result is cited, a test oracle and a
+tool compared with this one are named freely.
 
 ## Numbers
 
 Every published number needs a committed command. Prose is not a study: if a number cannot
 be grepped out of a command's output, it is not a result.
 
-Quote a rate with its denominator: 975 of 975 cases run, 327 skipped, not "100 %".
+Quote a rate with its denominator: 12 of 13 checks proven, 1 a stop, not "92 %".
 
 A study records counts; a ratio is computed where it is printed, to one decimal place of a
 percentage. The counts are the record, and they compare exactly.
@@ -63,7 +80,8 @@ Structure by what the reader is doing, not by how the code is organized.
 State the limit of what a page covers. A page that silently omits a case reads as though
 the case does not exist.
 
-Link with relative paths; `tools/check_markdown.py` fails the build on a dead one.
+Link with relative paths. `tools/check_markdown.py` fails the build on a dead one, on a file of this
+tree a page names and the tree lacks, and on a word of history.
 
 ### Markdown that GitHub renders
 
@@ -136,9 +154,9 @@ measurement. What remains open.
 A defect is described in the present tense as a property:
 
 ```
-`_atom` checks that every element is a symbol before it checks for a connective, so
-`(when (p ?x) (q ?x))` is refused as "expected an atom" instead of being named as a
-conditional effect. The connective check runs first; the companion's `tests/test_schema.py` pins the message.
+The search makes a call a state holds every result of, so a program asks a tool the same
+question twice. A call is made only where it adds a value no variable holds;
+`tests/test_observed.py` pins the one call.
 ```
 
 Not: "this was introduced by the previous fix", "found while investigating X", "had been
