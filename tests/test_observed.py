@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 
@@ -205,6 +206,41 @@ class TestKeys:
         get = _tool("get", GET, {"state": {"enum": ["open", "done"]}})
         _, program, _ = _planned([get], START, {"const": "done"})
         assert calls(program) == 1
+
+
+class TestWeakChoice:
+    PICK: ClassVar = {"p": {"enum": ["a", "b", "c", "d"]}}
+
+    def test_of_programs_as_shallow_the_one_covering_more_values_is_taken(self):
+        # Two steps hold one test and one call, and `first` is named first.
+        specs = [
+            _tool("first", {"x": {"enum": ["a"]}}, {"id": _id("c")}),
+            _tool("second", {"x": {"enum": ["b", "c"]}}, {"id": _id("c")}),
+        ]
+        planner, program, text = _planned(specs, self.PICK, _id("c"), depth=2)
+        assert text.startswith("if p in second.x:")
+        assert [g.describe() for g in gaps(planner, program)] == ["p in {'a', 'd'}"]
+
+    def test_programs_covering_as_many_values_keep_the_tools_order(self):
+        specs = [
+            _tool("first", {"x": {"enum": ["a"]}}, {"id": _id("c")}),
+            _tool("second", {"x": {"enum": ["b"]}}, {"id": _id("c")}),
+        ]
+        _, _, text = _planned(specs, self.PICK, _id("c"), depth=2)
+        assert text.startswith("if p in first.x:")
+
+    def test_a_stop_before_any_call_goes_on_past_a_test_of_two_inputs(self):
+        # `join` takes what `get` gives past a test of the other input.
+        specs = [
+            _tool("fast", {"x": {"enum": ["a"]}}, {"id": _id("c")}),
+            _tool("get", {"x": _id("q")}, {"id": _id("m")}),
+            _tool("join", {"x": {"enum": ["b"]}, "y": _id("m")}, {"id": _id("c")}),
+        ]
+        inputs = {**self.PICK, "s": {"anyOf": [_id("q"), {"type": "null"}]}}
+        _, _, text = _planned(specs, inputs, _id("c"))
+        assert "if p in fast.x:" in text
+        assert "if s in get.x:" in text
+        assert "join(x=p, y=" in text
 
 
 class TestLooseTests:

@@ -35,6 +35,7 @@ import math
 import random
 from collections.abc import Hashable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from fractions import Fraction
 from typing import Any
 
 from valgebra_jsonschema import (
@@ -78,14 +79,17 @@ class Mode:
     #: Whether a test may stop on its *else* branch.
     weak: bool = False
     #: Whether a test for an argument may stand before any call that takes the value, and not only
-    #: the call of the argument's tool, and whether a test that may stop may read a free text.
+    #: the call of the argument's tool.
+    wide: bool = False
+    #: Whether a test that may stop may read a free text for an argument.
     loose: bool = False
 
 
-#: The searches, each made where those before it find no program. A strong one comes first. The
-#: loose one comes last: it tries every test in every state, and a subject line that reads
-#: "enterprise" happens to look like the argument it is tested for.
-STRONG, WEAK, LOOSE = Mode(), Mode(weak=True), Mode(weak=True, loose=True)
+#: The searches, each made where those before it find no program. A strong one comes first, and the
+#: wide one past the weak: it tries every test in every state. The loose one comes last: a subject
+#: line that reads "enterprise" happens to look like the argument it is tested for.
+STRONG, WEAK = Mode(), Mode(weak=True)
+WIDE, LOOSE = Mode(weak=True, wide=True), Mode(weak=True, wide=True, loose=True)
 
 
 @dataclass(frozen=True, slots=True)
@@ -354,7 +358,7 @@ class Planner:
         With ``weak``, fall back to a shallowest program that reaches it on some path and
         stops on the others; `weak` then records that the fallback was taken.
         """
-        for mode in (STRONG, WEAK, LOOSE) if weak else (STRONG,):
+        for mode in (STRONG, WEAK, WIDE, LOOSE) if weak else (STRONG,):
             found = self._deepen(self.start, 0, max_depth, mode=mode)
             if found is not None:
                 if mode.weak:
@@ -487,13 +491,16 @@ class Planner:
     def _continuation(self, state: State, budget: int, mode: Mode) -> Program | None:
         """Return a shallowest continuation from a stop, strong if one fits, else in ``mode``.
 
-        The stops of a weak continuation are continued in turn: each took a step at least.
+        Before any call the agent holds its inputs alone, and there the wide search follows: it
+        calls a tool past a test of one input and then tests another. The stops of a weak
+        continuation are continued in turn: each took a step at least.
         """
-        rest = self._deepen(state, 1, budget, mode=STRONG)
-        if rest is not None:
-            return rest
-        rest = self._deepen(state, 1, budget, mode=mode)
-        return None if rest is None else self._extend(rest, state, budget, mode)
+        after = () if state.results else (WIDE,)
+        for tried in dict.fromkeys((STRONG, mode, *after)):
+            rest = self._deepen(state, 1, budget, mode=tried)
+            if rest is not None:
+                return self._extend(rest, state, budget, tried) if tried.weak else rest
+        return None
 
     def _recheck(self, program: Program, state: State) -> None:
         """Raise unless every binding and return of ``program`` holds over the cells.
@@ -560,10 +567,51 @@ class Planner:
             return None
         self.expanded += 1
         before = self._cuts
-        found = next(filter(None, self._moves(state, depth, mode=mode)), None)
+        programs = filter(None, self._moves(state, depth, mode=mode))
+        found = self._covering(programs, state) if mode.weak else next(programs, None)
         if found is None:
             self._failed[key] = depth if self._cuts > before else math.inf
         return found
+
+    def _covering(self, programs: Iterable[Program], state: State) -> Program | None:
+        """Return the program the most of ``state``'s values reach a return of, the first of equals.
+
+        Weak programs as shallow as each other stop on different values, and the first one found is
+        the one whose tools are named first, not the one that stops on the fewest.
+        """
+        found, most = None, Fraction(-1)
+        for program in programs:
+            share = self._share(program, state)
+            if share > most:
+                found, most = program, share
+            if most == 1:
+                break
+        return found
+
+    def _share(self, program: Program, state: State) -> Fraction:
+        """Return the part of the values tested that reach a return of ``program``.
+
+        Each value listed counts alike, and a cell of others as one. A test of a key parts a result
+        in two halves. No schema says how often a tool gives a value, so the share ranks programs
+        and is published nowhere.
+        """
+        for step in program:
+            match step:
+                case Call():
+                    state = self.past_call(state, step)
+                case Test(var, against, then, other):
+                    yes, no = self.sides(state, var, against)
+                    held, rest = yes.find(var), no.find(var)
+                    part = Fraction(1, 2)
+                    if held is not None and rest is not None:
+                        sizes = [self.abstraction.size(v.cells) for v in (held, rest)]
+                        part = Fraction(sizes[0], sum(sizes))
+                    return part * self._share(then, yes) + (1 - part) * self._share(other, no)
+                case Return():
+                    return Fraction(1)
+                case Stop():
+                    return Fraction(0)
+        return Fraction(0)
 
     def _key(self, state: State, *, mode: Mode) -> Hashable:
         """Return what a search reads of ``state``."""
@@ -596,7 +644,7 @@ class Planner:
         for result, at in self._untested(state, mode=mode):
             yield self._showing(state, result, at, depth, mode=mode)
         for v, names in self._splits(state, mode=mode):
-            for name in names[:1] if mode.loose else names:
+            for name in names[:1] if mode.wide else names:
                 yield self._split(state, v, name, depth, mode=mode)
 
     def _telltales(self, state: State) -> Iterator[Var]:
@@ -719,12 +767,12 @@ class Planner:
             return None
         if not mode.weak and not self._fits(other, depth - 1, mode=mode):
             return None
-        if mode.loose:
+        if mode.wide:
             made = self._solve(then, depth - 1, mode=mode)
         else:
             made = self._guarded(then, tool, (*bound, (slot.name, v.name)), depth - 1, mode=mode)
         taken = [] if made is None else _taking(drop_unused(made), v.name)
-        if made is None or not taken or not (mode.loose or name in taken):
+        if made is None or not taken or not (mode.wide or name in taken):
             return None
         rest = self._solve(other, depth - 1, mode=mode) or ((Stop(v.name),) if mode.weak else None)
         return None if rest is None else (Test(v.name, name, made, rest),)

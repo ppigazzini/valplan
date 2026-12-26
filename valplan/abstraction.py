@@ -597,6 +597,14 @@ class Abstraction:
         seen += [w for c in sorted(cells) for w in self.cells[c].witness]
         return seen, False
 
+    def size(self, cells: Cells) -> int:
+        """Return how many values ``cells`` tell apart: each one listed, one for any other cell."""
+        total = 0
+        for cell in cells:
+            values, listed = self.members(frozenset((cell,)))
+            total += len(values) if listed else 1
+        return total
+
     def index(self, predicate: Validator[Any]) -> int:
         """Return the index of a registered predicate."""
         return self._ids[predicate]

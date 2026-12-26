@@ -140,6 +140,11 @@ class TestRandomLibraries:
         page, readme = _page("docs/04-results.md"), _page("README.md")
         assert f"{stronger} of the {found} either planner finds" in page
         assert f"{ours} to {theirs} of {self._total('runs')}" in page
-        assert f"On {self._total('reaches the goal less often')} libraries" in page
+        more = self._total("reaches the goal more often")
+        less = self._total("reaches the goal less often")
+        assert f"On {less} libraries they reach it less often**, and on {more} more often" in page
         assert f"{self._total('libraries')} random libraries" in readme
-        assert f"{ours} runs to {theirs} of {self._total('runs')}" in readme
+        assert f"{ours} runs to {theirs} of {self._total('runs')}" in " ".join(readme.split())
+        assert f"more often on {more} libraries and less often on {less}" in " ".join(
+            readme.split()
+        )

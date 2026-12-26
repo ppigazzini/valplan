@@ -126,14 +126,17 @@ moves into the one branch of a later test that reads it — a path should not ma
 it does not need, since a call can act on the world — and the program is checked once more
 over the cells before it is returned.
 
-Where no strong program exists within the depth, the same search lets an *else* branch
-stop when its *then* branch succeeds, and each stop then gets its own search for a
-continuation within the depth its path has left, strong or weak in turn. This weak search tests
-no free text for an argument: a subject line that reads `enterprise` happens to look like the
-argument, where a pattern, a range or a list says what a value is. Where it finds nothing, a last
-search tests every value for every argument, before any call that takes it. A stop therefore means
-"this program does not cover these values", not "no program can": a deeper search or a decided
-cell may cover them.
+Where no strong program exists within the depth, the same search lets an *else* branch stop when its
+*then* branch succeeds. Of the weak programs as shallow it takes the one whose stops leave the
+fewest of the values tested uncovered, each listed value counted alike and a cell of others as one.
+Each stop then gets its own search for a continuation within the depth its path has left, strong or
+weak in turn. This weak search tests no free text for an argument: a subject line that reads
+`enterprise` happens to look like the argument, where a pattern, a range or a list says what a value
+is. A wide search follows where it finds nothing, and at a stop before any call: it tests a value
+for an argument before any call that takes it, past a call of another tool too. The last one tests
+free texts as well. A stop therefore means "this program does not cover these values", not "no
+program can": a deeper search or a decided cell may cover them.
+
 Each stop is reported with the cells its variable is narrowed to there: every uncovered
 value when those cells lie inside a predicate that lists its values, examples and a count
 of undecided cells otherwise, and the keys its result was found to lack (`valplan.synth.gaps`).

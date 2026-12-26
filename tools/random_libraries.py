@@ -49,6 +49,9 @@ from valplan.verify import block, verify
 FORMAT = 1
 FAMILIES = ("required", "optional", "related")
 LIBRARIES = 700
+#: The first seed of the study. The planner's choices among programs are tried on lower ones, so its
+#: counts are read on libraries no choice was fitted to.
+SEED = 1_000_000
 DEPTH = 5
 RUNS = 200
 KINDS = ("none", "weak", "strong")
@@ -208,7 +211,7 @@ COUNTED = (
 )
 
 
-def study(jobs: int = 1, libraries: int = LIBRARIES, first: int = 0) -> dict[str, Any]:
+def study(jobs: int = 1, libraries: int = LIBRARIES, first: int = SEED) -> dict[str, Any]:
     """Return the study: a row of counts for each family."""
     todo = [(family, seed) for family in FAMILIES for seed in range(first, first + libraries)]
     if jobs > 1:
@@ -223,7 +226,7 @@ def study(jobs: int = 1, libraries: int = LIBRARIES, first: int = 0) -> dict[str
         rows.append(
             {"family": family, "libraries": len(read), **{key: total[key] for key in COUNTED}}
         )
-    return {"format": FORMAT, "depth": DEPTH, "rows": rows}
+    return {"format": FORMAT, "depth": DEPTH, "seed": first, "rows": rows}
 
 
 def main(argv: list[str]) -> int:
@@ -236,7 +239,7 @@ def main(argv: list[str]) -> int:
         "--jobs", type=int, default=os.process_cpu_count() or 1, help="worker processes"
     )
     parser.add_argument("--libraries", type=int, default=LIBRARIES, help="libraries per family")
-    parser.add_argument("--first", type=int, default=0, help="the first library's seed")
+    parser.add_argument("--first", type=int, default=SEED, help="the first library's seed")
     args = parser.parse_args(argv)
     result = study(args.jobs, args.libraries, args.first)
     text = json.dumps(result, indent=2)

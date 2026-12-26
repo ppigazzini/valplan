@@ -127,8 +127,8 @@ verifier judges every program either finds. Every link of every program found is
 
 | tasks | valplan | valgebra-planning | cells, valplan | cells, valgebra-planning | states expanded, valplan | states expanded, valgebra-planning |
 |---|---|---|---|---|---|---|
-| helpdesk, 4 | 2 strong, 2 weak | 2 strong, 2 weak | 20 to 37 | 20 to 38 | 2 to 182 | 3 to 692 |
-| parcels, the 4 with no rule | 2 strong, 2 weak | 2 strong, 2 weak | 11 to 18 | 11 to 18 | 2 to 23 | 3 to 30 |
+| helpdesk, 4 | 2 strong, 2 weak | 2 strong, 2 weak | 20 to 37 | 20 to 38 | 2 to 199 | 3 to 692 |
+| parcels, the 4 with no rule | 2 strong, 2 weak | 2 strong, 2 weak | 11 to 18 | 11 to 18 | 2 to 26 | 3 to 30 |
 | valplan's strings, 8 to 128 tools, 9 | 9 strong | 9 strong | 15 to 54 | 15 to 54 | 8 to 12 | 16 to 26 |
 | valplan's numbers, 8 to 128 tools, 9 | 9 strong | 9 strong | 24 to 507 | 24 to 507 | 5 to 21 | 9 to 46 |
 | valgebra-planning's chain, 8 to 128 tools, 9 | 9 strong | 9 strong | 12 | 12 | 4 | 10 |
@@ -155,7 +155,9 @@ counts are each cut's, not a measure of one rule.
 uv run --no-sync python tools/random_libraries.py --check docs/studies/random.json
 ```
 
-700 random libraries of 3 to 8 tools in each of three families, both planners at depth 5. In
+700 random libraries of 3 to 8 tools in each of three families, both planners at depth 5. The
+seeds start at 1000000 and valplan's choices among programs are tried on lower ones, so no choice
+is fitted to a library counted here. In
 `required` a tool's result carries every field, in `optional` it may lack some, and in `related`
 it may also hold a record or `null`, or relate two keys by an `anyOf` or a `oneOf`. *Stronger* and
 *weaker* count the libraries whose program is of a better or a worse kind than
@@ -165,19 +167,19 @@ programs, and the last columns count the runs that reach the goal.
 
 | family | libraries | no program | same kind | stronger | weaker | reaches the goal more often | as often | less often | runs reaching it, valplan | runs reaching it, valgebra-planning | runs |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| required | 700 | 371 | 311 | 18 | 0 | 63 | 257 | 9 | 41456 | 39446 | 65800 |
-| optional | 700 | 434 | 249 | 17 | 0 | 56 | 208 | 2 | 30521 | 28614 | 53200 |
-| related | 700 | 416 | 262 | 22 | 0 | 63 | 214 | 7 | 30934 | 29070 | 56800 |
+| required | 700 | 400 | 281 | 19 | 0 | 62 | 233 | 5 | 39601 | 36996 | 60000 |
+| optional | 700 | 405 | 278 | 17 | 0 | 66 | 223 | 6 | 34652 | 32215 | 59000 |
+| related | 700 | 404 | 280 | 16 | 0 | 61 | 233 | 2 | 36626 | 34596 | 59200 |
 
-- **No library gets a weaker program from valplan**, and 57 of the 879 either planner finds a
-  program for get a stronger one: a weak program where valgebra-planning finds none on
-  56, a strong one where it finds a weak one on 1. Every link of
+- **No library gets a weaker program from valplan**, and 52 of the 891 either planner finds a
+  program for get a stronger one, a weak program where valgebra-planning finds none. Every link of
   every program is proven, and no run breaks a contract.
-- **valplan's programs reach the goal in more runs**, 102911 to 97130 of 175800.
-  A weak program goes on past a stop wherever a test of a value a tool reported leads further.
-- **On 18 libraries they reach it less often.** Where several weak programs are as short,
-  each planner takes the first it finds, and none covers what the others do. The kind of a program
-  is compared, not which of two weak ones a tool's answers favor.
+- **valplan's programs reach the goal in more runs**, 110879 to 103807 of 178200. A weak program
+  goes on past a stop wherever a test of a value a tool reported leads further, and of the weak
+  programs as shallow valplan takes the one whose stops leave the fewest values uncovered.
+- **On 13 libraries they reach it less often**, and on 189 more often. Two weak programs stop on
+  different values, no schema says which of them a tool gives more often, and each planner ranks
+  them by a rule of its own.
 - **The answers are drawn, not observed**: a share of runs measures what the schemas admit, and says
   nothing of how often a real tool gives each value.
 

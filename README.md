@@ -56,24 +56,8 @@ uv run python tools/rules.py --check docs/studies/rules.json
   strong on 31 and weak on 4, with no more stops or cells and fewer states expanded on each, and
   every link of every program found is proven.
 - **2100 random libraries**: valplan finds as strong a program as valgebra-planning on each and a
-  stronger one on 57, and on simulated tools its programs reach the goal in 102911 runs to
-  97130 of 175800; on 18 libraries valgebra-planning's weak program reaches it more often.
-- **A hand-written chain with the typical mistake** (escalating every customer) is refuted
-  at the one binding that is wrong, `c1.tier <= escalate.tier`, with the value `'free'`.
-
-```
-c1 = find_customer(email=email)
-c2 = latest_invoice(customer_id=c1.customer_id)
-if c2.status in ('void',):
-    return c2.status
-else:
-    if c2.status in refund_invoice.invoice_status:
-        c3 = refund_invoice(invoice_id=c2.invoice_id, amount_cents=c2.amount_cents, invoice_status=c2.status)
-        return c3.refund_id
-    else:
-        c3 = void_invoice(invoice_id=c2.invoice_id, invoice_status=c2.status)
-        return c3.credit_note_id
-```
+  stronger one on 52. On simulated tools its programs reach the goal in 110879 runs to
+  103807 of 178200, more often on 189 libraries and less often on 13.
 
 ## Running
 
