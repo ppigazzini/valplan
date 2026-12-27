@@ -64,7 +64,7 @@ uv run python tools/rules.py --check docs/studies/rules.json
   of any length. valplan finds every strong one, 31 of 31 and 359 of 359, and 532 of the random
   libraries' 583 weak ones, where valgebra-planning finds 480; a deeper search finds the other 51.
 - **What the types decide**: the same search over the types a schema has in TypeScript or Python
-  finds 1662 programs on the random libraries, and 1278 of them are unsound; over the sets it finds
+  finds 1662 programs on the random libraries, and 1234 of them are unsound; over the sets it finds
   891, all sound.
 
 ## Running

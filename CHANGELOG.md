@@ -22,8 +22,8 @@ What changes between the versions Zenodo archives, for a reader holding a versio
 ### Changed
 
 - JSON Schema is read by [valgebra-jsonschema](https://github.com/ppigazzini/valgebra-jsonschema)
-  0.0.20, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
-  0.0.20's contract reader, on valgebra 0.0.44; each is held below its next `0.0.x` minor.
+  0.0.21, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
+  0.0.21's contract reader, on valgebra 0.0.45; each is held below its next `0.0.x` minor.
 - Every program is judged by valgebra-planning's verifier. A tool whose input constrains each
   argument alone gets no link for its argument record, which holds once each argument does.
 - The planner cuts and calls only the tools the goal can be reached through, and cuts only the slots

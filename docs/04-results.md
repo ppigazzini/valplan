@@ -233,11 +233,11 @@ outside their contract.
 | the planners study, 35 | language types, a call made | 35 | 0 | 0 of 35 | 57 of 79 | 0 | 7000 | 7000 |
 | the planners study, 35 | sets | 35 | 35 | 31 of 31 | 0 of 288 | 6440 | 0 | 7000 |
 | random libraries, 2100 | names | 72 | 72 | 69 of 69 | 0 of 85 | 14145 | 0 | 420000 |
-| random libraries, 2100 | language types | 1662 | 384 | 294 of 1296 | 1733 of 3401 | 79634 | 226475 | 420000 |
-| random libraries, 2100 | language types, a call made | 1600 | 151 | 53 of 1075 | 2918 of 5115 | 24057 | 260279 | 420000 |
+| random libraries, 2100 | language types | 1662 | 428 | 294 of 1296 | 1659 of 3401 | 79634 | 226475 | 420000 |
+| random libraries, 2100 | language types, a call made | 1600 | 220 | 53 of 1075 | 2789 of 5115 | 24057 | 260279 | 420000 |
 | random libraries, 2100 | sets | 891 | 891 | 359 of 359 | 0 of 2591 | 110879 | 0 | 420000 |
 
-- **Over the sets every program is sound and no run breaks a contract.** Over language types 1278 of
+- **Over the sets every program is sound and no run breaks a contract.** Over language types 1234 of
   the 1662 programs found on the random libraries are unsound, 1002 of the 1296 called strong among
   them, and 226475 of the 420000 runs break a contract. On the planners study all 35 are unsound: an
   identifier of any kind is a string there.
