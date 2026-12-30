@@ -3,7 +3,7 @@
   "rows": [
     {
       "server": "time",
-      "release": "mcp-server-time==2026.12.18",
+      "release": "mcp-server-time==2026.12.25",
       "tools": 3,
       "output schemas": 3,
       "read": 3,
@@ -13,7 +13,7 @@
     },
     {
       "server": "fetch",
-      "release": "mcp-server-fetch==2026.12.18",
+      "release": "mcp-server-fetch==2026.12.25",
       "tools": 1,
       "output schemas": 0,
       "read": 1,
@@ -23,7 +23,7 @@
     },
     {
       "server": "git",
-      "release": "mcp-server-git==2026.12.18",
+      "release": "mcp-server-git==2026.12.25",
       "tools": 15,
       "output schemas": 1,
       "read": 15,
@@ -33,7 +33,7 @@
     },
     {
       "server": "everything",
-      "release": "@modelcontextprotocol/server-everything@2.5.0",
+      "release": "@modelcontextprotocol/server-everything@2.5.1",
       "tools": 23,
       "output schemas": 2,
       "read": 23,
@@ -43,7 +43,7 @@
     },
     {
       "server": "filesystem",
-      "release": "@modelcontextprotocol/server-filesystem@2.5.0",
+      "release": "@modelcontextprotocol/server-filesystem@2.6.0",
       "tools": 18,
       "output schemas": 18,
       "read": 18,

@@ -1,6 +1,6 @@
 {
   "server": "everything",
-  "release": "@modelcontextprotocol/server-everything@2.5.0",
+  "release": "@modelcontextprotocol/server-everything@2.5.1",
   "tools": [
     {
       "name": "echo",

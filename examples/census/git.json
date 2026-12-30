@@ -1,6 +1,6 @@
 {
   "server": "git",
-  "release": "mcp-server-git==2026.12.18",
+  "release": "mcp-server-git==2026.12.25",
   "tools": [
     {
       "name": "git_status",

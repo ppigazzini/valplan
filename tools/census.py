@@ -41,11 +41,11 @@ ROOT = Path(__file__).resolve().parent.parent
 LISTINGS = ROOT / "examples" / "census"
 #: Each server and the release read; a new release is a new study.
 SERVERS = {
-    "time": ("uvx", ["mcp-server-time==2026.12.18"]),
-    "fetch": ("uvx", ["mcp-server-fetch==2026.12.18"]),
-    "git": ("uvx", ["mcp-server-git==2026.12.18", "--repository", str(ROOT)]),
-    "everything": ("npx", ["-y", "@modelcontextprotocol/server-everything@2.5.0"]),
-    "filesystem": ("npx", ["-y", "@modelcontextprotocol/server-filesystem@2.5.0", "{scratch}"]),
+    "time": ("uvx", ["mcp-server-time==2026.12.25"]),
+    "fetch": ("uvx", ["mcp-server-fetch==2026.12.25"]),
+    "git": ("uvx", ["mcp-server-git==2026.12.25", "--repository", str(ROOT)]),
+    "everything": ("npx", ["-y", "@modelcontextprotocol/server-everything@2.5.1"]),
+    "filesystem": ("npx", ["-y", "@modelcontextprotocol/server-filesystem@2.6.0", "{scratch}"]),
     "memory": ("npx", ["-y", "@modelcontextprotocol/server-memory@2.2.4"]),
     "sequential-thinking": (
         "npx",
