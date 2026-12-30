@@ -273,7 +273,7 @@ found.
 - **The interval rule builds the members of the numeric cells**: bare, valplan's cuts of the
   numbers tasks hold 12 and 29 cells no member is found in, which valgebra proves inhabited, and
   with the rule each cell holds one it constructs. The rule also keeps the cut cheap:
-  `tools/rules.py` prints 0.8 s for the 64-tool task with it and 4.2 s bare, one run each.
+  `tools/rules.py --jobs 1` prints 0.2 s for the 64-tool task with it and 1.4 s bare.
 - **Merged records build those of the census**: 51 of the 52 cells bare finds no member in are
   array cells, and an array of one record merged of several lists' lies in 49 of them. The rule of
   sizes builds the string cell's, a text of 10001 characters, one past every bound.
