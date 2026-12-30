@@ -319,8 +319,8 @@ class TestRunnerContracts:
         ("result", "broken"),
         [
             ({"id": "cus_ab", "extra": 1}, "*: additionalProperties"),
-            ({"id": "cus_abc"}, "id: maxLength"),
-            ({"id": 5, "tier": "gold"}, "id: type; tier: enum"),
+            ({"id": "cus_abc"}, "id: maxLength 6"),
+            ({"id": 5, "tier": "gold"}, 'id: type string; tier: enum ["pro", "free"]'),
             ({"tier": "pro"}, "id: required"),
         ],
     )
@@ -346,7 +346,7 @@ class TestRunnerContracts:
         lib, task, _ = self._library()
         program = (Call("c1", "get", (("q", "w"),)), Return("c1.id"))
         called = []
-        with pytest.raises(ContractError, match=r"outside its input schema: q: type$"):
+        with pytest.raises(ContractError, match=r"outside its input schema: q: type string$"):
             run(lib, task, program, {"q": "x", "w": 5}, {"get": called.append})
         assert not called
 

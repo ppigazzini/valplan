@@ -22,8 +22,8 @@ What changes between the versions Zenodo archives, for a reader holding a versio
 ### Changed
 
 - JSON Schema is read by [valgebra-jsonschema](https://github.com/ppigazzini/valgebra-jsonschema)
-  0.0.21, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
-  0.0.21's contract reader, on valgebra 0.0.45; each is held below its next `0.0.x` minor.
+  0.0.22, and each tool's slots by [valgebra-planning](https://github.com/ppigazzini/valgebra-planning)
+  0.0.22's contract reader, on valgebra 0.0.46; each is held below its next `0.0.x` minor.
 - Every program is judged by valgebra-planning's verifier. A tool whose input constrains each
   argument alone gets no link for its argument record, which holds once each argument does.
 - The planner cuts and calls only the tools the goal can be reached through, and cuts only the slots
@@ -52,8 +52,9 @@ What changes between the versions Zenodo archives, for a reader holding a versio
 - A tool's `ignored` names every keyword the draft of the schema holding it ignores, one inside
   `oneOf`, `not`, `if` and `contains` included, and one its draft gives no effect without another, as
   a `then` beside no `if`.
-- A run's `ContractError` for an argument record or a result names each place and the keyword
-  broken there, `customer_id: pattern`, after the value.
+- A run's `ContractError` for an argument record or a result names each place, the keyword broken
+  there and what it asks for, `tier: enum ["pro", "free"]`, after the value. A pattern is named
+  alone.
 - `NaN` is a value of no schema, as valgebra-jsonschema reads JSON, so the range rule's special
   numbers are the two infinities.
 - `study.dumps(study, load)` takes the study's loader and reads the text it writes back through it:

@@ -4,8 +4,9 @@ The runner takes the tools as Python callables from an arguments object to a res
 object. It checks each argument object against the tool's input schema and each result
 against its whole output schema before using it, so a tool that breaks its own contract
 is named at the call, not three steps later where its value is used. The error names each
-place and the keyword broken there, ``customer_id: pattern``, as valgebra-planning's contract
-writes a refusal.
+place, the keyword broken there and the type, format, bound, ``const`` or ``enum`` it asks
+for, ``customer_id: type string``, as valgebra-planning's contract writes a refusal. A
+pattern, and a value longer than 80 characters, is left to the schema.
 """
 
 from collections.abc import Callable, Mapping, Sequence

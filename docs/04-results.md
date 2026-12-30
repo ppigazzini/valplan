@@ -126,9 +126,9 @@ verifier judges every program either finds. Every link of every program found is
 
 | tasks | valplan | valgebra-planning | cells, valplan | cells, valgebra-planning | states expanded, valplan | states expanded, valgebra-planning |
 |---|---|---|---|---|---|---|
-| helpdesk, 4 | 2 strong, 2 weak | 2 strong, 2 weak | 20 to 37 | 20 to 38 | 2 to 199 | 3 to 692 |
+| helpdesk, 4 | 2 strong, 2 weak | 2 strong, 2 weak | 20 to 37 | 20 to 38 | 2 to 199 | 3 to 670 |
 | parcels, the 4 with no rule | 2 strong, 2 weak | 2 strong, 2 weak | 11 to 18 | 11 to 18 | 2 to 26 | 3 to 30 |
-| valplan's strings, 8 to 128 tools, 9 | 9 strong | 9 strong | 15 to 54 | 15 to 54 | 8 to 12 | 16 to 26 |
+| valplan's strings, 8 to 128 tools, 9 | 9 strong | 9 strong | 15 to 54 | 15 to 54 | 8 to 12 | 16 to 25 |
 | valplan's numbers, 8 to 128 tools, 9 | 9 strong | 9 strong | 24 to 507 | 24 to 507 | 5 to 21 | 9 to 46 |
 | valgebra-planning's chain, 8 to 128 tools, 9 | 9 strong | 9 strong | 12 | 12 | 4 | 10 |
 
@@ -264,11 +264,11 @@ found.
 | task | predicates | valgebra-planning | valplan bare | listed values | intervals | sizes | merged records | union branches | all five |
 |---|---:|---|---|---|---|---|---|---|---|
 | census | 43 | 94 (0 / 3) | 94 (0 / 52) | 94 (0 / 52) | 94 (0 / 52) | 94 (0 / 51) | 94 (0 / 3) | 94 (0 / 52) | 94 (0 / 2) |
-| numbers, 32 tools | 74 | 130 (0 / 17) | 130 (0 / 12) | 130 (0 / 12) | 130 (0 / 0) | 130 (0 / 12) | 130 (0 / 12) | 130 (0 / 12) | 130 (0 / 0) |
-| numbers, 64 tools | 147 | 260 (0 / 28) | 260 (0 / 29) | 260 (0 / 29) | 260 (0 / 0) | 260 (0 / 29) | 260 (0 / 29) | 260 (0 / 29) | 260 (0 / 0) |
+| numbers, 32 tools | 74 | 130 (0 / 10) | 130 (0 / 12) | 130 (0 / 12) | 130 (0 / 0) | 130 (0 / 12) | 130 (0 / 12) | 130 (0 / 12) | 130 (0 / 0) |
+| numbers, 64 tools | 147 | 260 (0 / 21) | 260 (0 / 29) | 260 (0 / 29) | 260 (0 / 0) | 260 (0 / 29) | 260 (0 / 29) | 260 (0 / 29) | 260 (0 / 0) |
 
 - **valplan's cut with its rules leaves fewer cells with no member than valgebra-planning's on
-  every task**, 2 to 3 on the census and none to 17 and 28 on the numbers. Both keep the same
+  every task**, 2 to 3 on the census and none to 10 and 21 on the numbers. Both keep the same
   cells, none undecided.
 - **The interval rule builds the members of the numeric cells**: bare, valplan's cuts of the
   numbers tasks hold 12 and 29 cells no member is found in, which valgebra proves inhabited, and
